@@ -1,0 +1,50 @@
+# Virtuelle Umgebungen
+.venv/
+venv/
+ENV/
+
+# Python Bytecode & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Große Rohdaten & Modellgewichte (werden über DVC verwaltet)
+data/raw/*.jpg
+data/raw/*.png
+data/processed/
+data/drift_scenarios/*.jpg
+data/drift_scenarios/*.png
+models/baseline/*.pkl
+models/baseline/*.pt
+models/production/*.pt
+models/production/*.onnx
+models/production/*.engine
+
+# MLflow & DVC lokale Laufzeitdaten
+mlruns/
+mlartifacts/
+.dvc/cache/
+.dvc/tmp/
+
+# Laufzeit-Logs & temporäre Aufnahmen
+logs/*.jsonl
+logs/*.log
+logs/captures/
+*.tmp
+
+# Betriebssystem & IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Geheimnisse & lokale Umgebungsvariablen
+.env
+*.pem
+*.key
+

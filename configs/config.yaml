@@ -1,0 +1,103 @@
+# =============================================================================
+# ZENTRALE PROJEKTKONFIGURATION – SCAN-TO-BOM (STB)
+# =============================================================================
+project:
+  name: "Scan-to-BOM (STB)"
+  version: "0.1.0"
+  phase: 1
+  description: "KI-gestützte LEGO-Einzelsteinerkennung und automatische Stücklistenerstellung"
+  random_seed: 42
+  root_dir: "/home/phwt/Desktop/STB"
+
+hardware:
+  target_system: "NVIDIA Jetson Orin NX 8GB"
+  jetpack_version: "5.1.3 (L4T R35.5.0)"
+  cuda_version: "11.4"
+  device: "auto"  # Prüft automatisch: 'cuda' (Jetson) -> 'mps' (Mac) -> 'cpu'
+
+camera:
+  model: "Logitech HD Pro Webcam C920"
+  usb_id: "046d:082d"
+  # Stabiler V4L2-Gerätepfad (verhindert Verschiebung von /dev/videoX nach Reboot)
+  device_path: "/dev/v4l/by-id/usb-046d_HD_Pro_Webcam_C920_E351132F-video-index0"
+  fallback_index: 0
+  pixel_format: "MJPG"
+  width: 1920
+  height: 1080
+  fps: 30
+  warmup_frames: 5
+  controls:
+    focus_auto: 0           # 0 = Manueller Fokus für konstante Schärfeebene
+    focus_absolute: 35      # Kalibrierwert für Tischabstand (0..250, Schrittweite 5)
+    exposure_auto: 3        # 3 = Aperture Priority Mode (1 = Manuell)
+    white_balance_auto: 1   # 1 = Auto (0 = Manuell bei festem Ringlicht)
+
+classes:
+  # Phase 1: Drei geometrische LEGO-Bausteintypen (einzeln liegend, farbunabhängig)
+  0:
+    key: "lego_2x2"
+    display_name: "LEGO 2x2"
+    studs: 4
+    length_units: 2
+    width_units: 2
+    expected_aspect_ratio: 1.0
+  1:
+    key: "lego_4x2"
+    display_name: "LEGO 4x2"
+    studs: 8
+    length_units: 4
+    width_units: 2
+    expected_aspect_ratio: 2.0
+  2:
+    key: "lego_6x1"
+    display_name: "LEGO 6x1"
+    studs: 6
+    length_units: 6
+    width_units: 1
+    expected_aspect_ratio: 6.0
+
+color_attributes:
+  # Farberkennung erfolgt als dokumentiertes Zusatzmerkmal (nicht als eigene KI-Klasse)
+  enabled: true
+  supported_colors:
+    - "rot"
+    - "gelb"
+    - "blau"
+    - "gruen"
+    - "orange"
+    - "weiss"
+    - "grau"
+    - "schwarz"
+
+data:
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  drift_dir: "data/drift_scenarios"
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  group_by_scene: true  # Verhindert Data Leakage zwischen Aufnahmen derselben Szene
+
+training:
+  image_size: 640
+  batch_size: 4         # Speicherschonend für Jetson Orin NX 8GB Unified Memory
+  workers: 2
+  epochs: 50
+  augmentation:
+    hsv_h: 0.5          # Starke Farbton-Variation erzwingt Geometrie-Lernen statt Farb-Lernen
+    hsv_s: 0.7
+    hsv_v: 0.4
+    degrees: 180.0      # Beliebige Drehwinkel auf der Arbeitsfläche
+    flipud: 0.5
+    fliplr: 0.5
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  confidence_threshold: 0.50
+  iou_threshold: 0.45
+
+monitoring:
+  log_file: "logs/predictions.jsonl"
+  drift_p_value_threshold: 0.05
+
