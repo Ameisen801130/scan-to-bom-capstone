@@ -1,0 +1,25 @@
+# =============================================================================
+# DVC-DATENPIPELINE – SCAN-TO-BOM (BAUSTEIN 1: DATEN-ENGINEERING)
+# =============================================================================
+stages:
+  validate_data:
+    cmd: /home/phwt/Desktop/STB/.venv/bin/python -m src.data.validate
+    deps:
+      - src/data/validate.py
+      - configs/config.yaml
+      - data/raw
+    outs:
+      - reports/data_quality_report.json:
+          cache: false
+
+  split_data:
+    cmd: /home/phwt/Desktop/STB/.venv/bin/python -m src.data.split
+    deps:
+      - src/data/split.py
+      - reports/data_quality_report.json
+      - configs/config.yaml
+      - data/raw
+    outs:
+      - data/processed
+      - reports/split_manifest.json:
+          cache: false
