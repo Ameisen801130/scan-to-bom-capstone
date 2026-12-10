@@ -1,0 +1,73 @@
+{
+  "evaluated_splits": [
+    "val",
+    "test"
+  ],
+  "subgroup_by_color": {
+    "blau": {
+      "total_instances": 20,
+      "detected_correctly": 18,
+      "recall_rate": 0.9,
+      "mean_confidence": 0.9315
+    },
+    "gelb": {
+      "total_instances": 8,
+      "detected_correctly": 8,
+      "recall_rate": 1.0,
+      "mean_confidence": 0.9309
+    },
+    "grau": {
+      "total_instances": 10,
+      "detected_correctly": 10,
+      "recall_rate": 1.0,
+      "mean_confidence": 0.9854
+    },
+    "gruen": {
+      "total_instances": 18,
+      "detected_correctly": 18,
+      "recall_rate": 1.0,
+      "mean_confidence": 0.9389
+    },
+    "orange": {
+      "total_instances": 16,
+      "detected_correctly": 16,
+      "recall_rate": 1.0,
+      "mean_confidence": 0.9538
+    },
+    "rot": {
+      "total_instances": 31,
+      "detected_correctly": 31,
+      "recall_rate": 1.0,
+      "mean_confidence": 0.9685
+    },
+    "schwarz": {
+      "total_instances": 11,
+      "detected_correctly": 11,
+      "recall_rate": 1.0,
+      "mean_confidence": 0.9852
+    }
+  },
+  "subgroup_by_geometry": {
+    "LEGO 2x2": {
+      "total_instances": 47,
+      "detected_correctly": 47,
+      "recall_rate": 1.0,
+      "mean_confidence": 0.952
+    },
+    "LEGO 4x2": {
+      "total_instances": 39,
+      "detected_correctly": 37,
+      "recall_rate": 0.9487,
+      "mean_confidence": 0.9374
+    },
+    "LEGO 6x1": {
+      "total_instances": 28,
+      "detected_correctly": 28,
+      "recall_rate": 1.0,
+      "mean_confidence": 0.9879
+    }
+  },
+  "max_recall_disparity_color": 0.1,
+  "max_recall_disparity_geometry": 0.0513,
+  "eu_ai_act_risk_class": "Minimales Risiko (Art. 52 / Titel IX EU AI Act – Industrielle Qualitäts- & Stücklistenerfassung ohne biometrische oder sicherheitskritische Personenbewertung)"
+}

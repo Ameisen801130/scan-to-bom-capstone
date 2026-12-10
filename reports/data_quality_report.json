@@ -1,0 +1,44 @@
+{
+  "raw_directory": "/home/phwt/Desktop/STB/data/raw",
+  "total_images_found": 185,
+  "valid_images": 185,
+  "background_only_images": 5,
+  "unique_scenes": 185,
+  "total_brick_instances": 735,
+  "class_counts": {
+    "LEGO 2x2": 295,
+    "LEGO 4x2": 256,
+    "LEGO 6x1": 184
+  },
+  "imbalance_ratio_max_to_min": 1.603,
+  "is_balanced": true,
+  "color_distribution_by_class": {
+    "LEGO 2x2": {
+      "orange": 59,
+      "rot": 55,
+      "blau": 59,
+      "gruen": 62,
+      "schwarz": 58,
+      "weiss": 1,
+      "gelb": 1
+    },
+    "LEGO 4x2": {
+      "blau": 64,
+      "rot": 60,
+      "gelb": 60,
+      "gruen": 66,
+      "schwarz": 3,
+      "orange": 3
+    },
+    "LEGO 6x1": {
+      "grau": 60,
+      "orange": 59,
+      "rot": 62,
+      "blau": 1,
+      "gelb": 2
+    }
+  },
+  "num_errors": 0,
+  "errors": [],
+  "passed": true
+}

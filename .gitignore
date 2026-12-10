@@ -48,3 +48,28 @@ logs/captures/
 *.pem
 *.key
 
+# Lokale Voll- und Zwischen-Backups
+STB.zip
+STB_aktuell_*.zip
+STB_full_backup.tar.gz
+
+# Daten und Modellgewichte werden separat bereitgestellt (DVC/Download)
+data/raw/
+data/raw_side/
+data/raw_assemblies/
+data/processed/
+data/drift_scenarios/
+data/drift_side/
+models/*.pt
+models/**/*.pt
+models/**/*.onnx
+models/**/*.engine
+models/**/*.joblib
+
+# Generierte Trainingsausgaben und lokale Zugangsdaten
+logs/
+runs/
+.streamlit/secrets.toml
+configs/camera_zoom_state.json
+configs/lighting_state.json
+

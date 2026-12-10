@@ -76,6 +76,96 @@ class CameraConfig:
         )
 
 
+def calibrate_camera_focus(
+    cap: Optional[cv2.VideoCapture],
+    active_source: Optional[str],
+    configured_focus: Optional[int] = None,
+    min_focus: int = 20,
+    max_focus: int = 95,
+    step: int = 15,
+) -> int:
+    """Lock a camera to its sharpest measured focus position."""
+    fallback_focus = int(configured_focus) if configured_focus is not None else 45
+    if cap is None or not cap.isOpened() or not active_source:
+        return fallback_focus
+
+    subprocess.run(
+        [
+            "v4l2-ctl",
+            "-d",
+            str(active_source),
+            "--set-ctrl",
+            "focus_auto=0",
+        ],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+
+    if configured_focus is not None and int(configured_focus) > 0:
+        subprocess.run(
+            [
+                "v4l2-ctl",
+                "-d",
+                str(active_source),
+                "--set-ctrl",
+                f"focus_absolute={int(configured_focus)}",
+            ],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return int(configured_focus)
+
+    best_focus = min_focus
+    best_score = -1.0
+    for focus_value in range(min_focus, max_focus + 1, step):
+        subprocess.run(
+            [
+                "v4l2-ctl",
+                "-d",
+                str(active_source),
+                "--set-ctrl",
+                f"focus_absolute={focus_value}",
+            ],
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        ok = False
+        frame: Optional[np.ndarray] = None
+        for _ in range(3):
+            ok, frame = cap.read()
+        if not ok or frame is None:
+            continue
+
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        score = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+        if score > best_score:
+            best_score = score
+            best_focus = focus_value
+
+    subprocess.run(
+        [
+            "v4l2-ctl",
+            "-d",
+            str(active_source),
+            "--set-ctrl",
+            f"focus_absolute={best_focus}",
+        ],
+        check=False,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    logger.info(
+        "Fokus für %s auf %d eingestellt (Schärfewert %.2f).",
+        active_source,
+        best_focus,
+        best_score,
+    )
+    return best_focus
+
+
 class LogitechC920Camera:
     """Steuerungsklasse für die Logitech HD Pro Webcam C920 am Jetson Orin NX.
 
@@ -84,8 +174,13 @@ class LogitechC920Camera:
     von Qualitätsmetriken (Helligkeit, Kontrast, Schärfe) für das Monitoring.
     """
 
-    def __init__(self, config: Optional[CameraConfig] = None) -> None:
-        self.config = config or CameraConfig.from_yaml()
+    def __init__(self, config: Optional[Any] = None) -> None:
+        if isinstance(config, (str, Path)):
+            self.config = CameraConfig.from_yaml(Path(config))
+        elif isinstance(config, CameraConfig):
+            self.config = config
+        else:
+            self.config = CameraConfig.from_yaml()
         self.cap: Optional[cv2.VideoCapture] = None
         self.active_source: Optional[str] = None
 
@@ -95,6 +190,16 @@ class LogitechC920Camera:
         if by_id_path.exists():
             return str(by_id_path)
 
+        # Suche beliebige angeschlossene C920 index0 unter /dev/v4l/by-id/
+        by_id_dir = Path("/dev/v4l/by-id")
+        if by_id_dir.exists():
+            c920_matches = sorted(by_id_dir.glob("*C920*-video-index0"))
+            if c920_matches:
+                return str(c920_matches[0])
+            any_matches = sorted(by_id_dir.glob("*-video-index0"))
+            if any_matches:
+                return str(any_matches[0])
+
         fallback_dev = Path(f"/dev/video{self.config.fallback_index}")
         if fallback_dev.exists():
             logger.warning(
@@ -103,6 +208,11 @@ class LogitechC920Camera:
                 fallback_dev,
             )
             return str(fallback_dev)
+
+        for idx in range(6):
+            cand = Path(f"/dev/video{idx}")
+            if cand.exists():
+                return str(cand)
 
         return self.config.fallback_index
 
@@ -117,7 +227,7 @@ class LogitechC920Camera:
 
         self.active_source = str(source)
 
-        # Wichtig bei Logitech C920: ZUERST FOURCC (MJPG) setzen, DANN 1920x1080!
+        # Wichtig bei Logitech C920: ZUERST FOURCC (MJPG) setzen, DANN 1920x1080 und 30 FPS!
         if len(self.config.pixel_format) == 4:
             fourcc = cv2.VideoWriter_fourcc(*self.config.pixel_format)
             self.cap.set(cv2.CAP_PROP_FOURCC, fourcc)
@@ -127,6 +237,8 @@ class LogitechC920Camera:
         self.cap.set(cv2.CAP_PROP_FPS, float(self.config.fps))
 
         self._apply_v4l2_controls()
+        if self.config.controls.get("focus_auto") == 0:
+            self.auto_calibrate_focus()
 
         # Erste Frames verwerfen, damit Belichtung/Sensor eingeschwungen sind
         for _ in range(max(0, self.config.warmup_frames)):
@@ -165,6 +277,29 @@ class LogitechC920Camera:
                 )
             except Exception as exc:  # pragma: no cover
                 logger.debug("v4l2-ctl Steuerung %s fehlgeschlagen: %s", ctrl_name, exc)
+
+    def auto_calibrate_focus(
+        self,
+        min_focus: int = 20,
+        max_focus: int = 95,
+        step: int = 15,
+    ) -> int:
+        """Ermittelt vollautomatisch den schärfsten Fokuswert (Kontrast-Maximierung).
+
+        Da der eingebaute Hardware-Autofokus (`focus_auto=1`) der Logitech C920
+        auf einer einfarbigen, hellen Tischplatte oft auf Unendlich (`0`) springt
+        ("Focus Hunting"), scannt diese Funktion bei Bedarf automatisch den
+        Nahbereich ab, misst die Kantenschärfe (Sobel-Gradient im Zentrum) und
+        rastet den schärfsten Wert fest ein.
+        """
+        return calibrate_camera_focus(
+            self.cap,
+            self.active_source,
+            configured_focus=self.config.controls.get("focus_absolute"),
+            min_focus=min_focus,
+            max_focus=max_focus,
+            step=step,
+        )
 
     def read_frame(self) -> Tuple[bool, Optional[np.ndarray]]:
         """Liest ein einzelnes BGR-Einzelbild von der geöffneten Kamera."""
@@ -240,10 +375,29 @@ class LogitechC920Camera:
             self.cap.release()
             self.cap = None
 
+    def capture_frame(self) -> np.ndarray:
+        """Komfortmethode: Liest ein einzelnes BGR-Frame oder wirft RuntimeError."""
+        ok, frame = self.read_frame()
+        if not ok or frame is None:
+            raise RuntimeError("Kamera-Frame konnte nicht gelesen werden.")
+        return frame
+
     def __enter__(self) -> "LogitechC920Camera":
         self.open()
         return self
 
     def __exit__(self, exc_type: Any, exc_val: Any, exc_tb: Any) -> None:
         self.release()
+
+
+WebcamC920 = LogitechC920Camera
+
+
+def compute_frame_stats(frame: np.ndarray) -> Dict[str, float]:
+    """Berechnet Bildqualitäts-Kennzahlen (Helligkeit, Kontrast, Laplace-Schärfe)."""
+    base = LogitechC920Camera.compute_image_stats(frame)
+    base["brightness"] = base["mean_brightness"]
+    base["contrast"] = base["std_contrast"]
+    base["sharpness"] = base["laplacian_sharpness"]
+    return base
 

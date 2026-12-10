@@ -25,12 +25,15 @@ camera:
   width: 1920
   height: 1080
   fps: 30
-  warmup_frames: 5
+  warmup_frames: 15
   controls:
-    focus_auto: 0           # 0 = Manueller Fokus für konstante Schärfeebene
-    focus_absolute: 35      # Kalibrierwert für Tischabstand (0..250, Schrittweite 5)
-    exposure_auto: 3        # 3 = Aperture Priority Mode (1 = Manuell)
-    white_balance_auto: 1   # 1 = Auto (0 = Manuell bei festem Ringlicht)
+    focus_auto: 0                     # 0 = Manueller Fokus fest verriegelt (kein Focus-Hunting!)
+    focus_absolute: 35                # 35 = Exakter Schärfepunkt (Laplace-Maximum) für 25 cm Tischabstand
+    exposure_auto: 3                  # 3 = Automatische Belichtungsanpassung
+    exposure_auto_priority: 0         # 0 = Erzwingt konstante 30 FPS
+    white_balance_temperature_auto: 1 # 1 = Automatischer Weißabgleich
+    sharpness: 170                    # Optimierte Kantenschärfe für klare LEGO-Noppen
+    zoom_absolute: 185                # Hardware-Zoom der C920, damit Kamera 2 außerhalb des Bildes bleibt
 
 classes:
   # Phase 1: Drei geometrische LEGO-Bausteintypen (einzeln liegend, farbunabhängig)
@@ -81,13 +84,13 @@ data:
 training:
   image_size: 640
   batch_size: 4         # Speicherschonend für Jetson Orin NX 8GB Unified Memory
-  workers: 2
-  epochs: 50
+  workers: 0            # 0 verhindert doppelte DataLoader-Speicherprozesse im Unified RAM
+  epochs: 35
   augmentation:
     hsv_h: 0.5          # Starke Farbton-Variation erzwingt Geometrie-Lernen statt Farb-Lernen
     hsv_s: 0.7
     hsv_v: 0.4
-    degrees: 180.0      # Beliebige Drehwinkel auf der Arbeitsfläche
+    degrees: 0.0        # 0.0 verhindert das Aufblähen achsenparalleler Boxen bei Diagonal-Rotation
     flipud: 0.5
     fliplr: 0.5
 

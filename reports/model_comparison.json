@@ -1,0 +1,1788 @@
+{
+  "experiment_name": "STB_Phase1_LEGO_Detection",
+  "random_seed": 42,
+  "models": {
+    "baseline_geometry_rf": {
+      "description": "Klassische Bildverarbeitung (OpenCV) + 5 Geometrie-Features + Random Forest",
+      "model_path": "/home/phwt/Desktop/STB/models/baseline/geometric_rf_baseline.joblib",
+      "val_metrics": {
+        "num_images": 28,
+        "precision": 0.8108,
+        "recall": 0.5405,
+        "f1_score": 0.6486,
+        "mean_iou": 0.9302,
+        "exact_bom_match_rate": 0.4643,
+        "count_mae_per_image": 1.5357,
+        "mean_inference_time_ms": 329.27,
+        "per_class": {
+          "LEGO 2x2": {
+            "precision": 0.9583,
+            "recall": 0.5227,
+            "f1_score": 0.6765,
+            "tp": 23,
+            "fp": 1,
+            "fn": 21
+          },
+          "LEGO 4x2": {
+            "precision": 0.963,
+            "recall": 0.5778,
+            "f1_score": 0.7222,
+            "tp": 26,
+            "fp": 1,
+            "fn": 19
+          },
+          "LEGO 6x1": {
+            "precision": 0.4783,
+            "recall": 0.5,
+            "f1_score": 0.4889,
+            "tp": 11,
+            "fp": 12,
+            "fn": 11
+          }
+        },
+        "confusion_matrix_4x4": [
+          [
+            23,
+            0,
+            0,
+            21
+          ],
+          [
+            0,
+            26,
+            2,
+            17
+          ],
+          [
+            0,
+            0,
+            11,
+            11
+          ],
+          [
+            1,
+            1,
+            10,
+            0
+          ]
+        ],
+        "bom_mismatches": [
+          {
+            "image": "assembly_scene_s20261116_105535_602.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_122722_424.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_122936_741.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_123256_782.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_134459_533.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_134846_304.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_135654_512.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_140431_083.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 4,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 2
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_141022_111.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 4,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_141911_746.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142124_714.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142145_574.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142315_936.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142348_896.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142520_755.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          }
+        ]
+      },
+      "test_metrics": {
+        "num_images": 28,
+        "precision": 0.8118,
+        "recall": 0.5948,
+        "f1_score": 0.6866,
+        "mean_iou": 0.9154,
+        "exact_bom_match_rate": 0.4643,
+        "count_mae_per_image": 1.8214,
+        "mean_inference_time_ms": 291.82,
+        "per_class": {
+          "LEGO 2x2": {
+            "precision": 0.8125,
+            "recall": 0.5417,
+            "f1_score": 0.65,
+            "tp": 26,
+            "fp": 6,
+            "fn": 22
+          },
+          "LEGO 4x2": {
+            "precision": 0.8462,
+            "recall": 0.5789,
+            "f1_score": 0.6875,
+            "tp": 22,
+            "fp": 4,
+            "fn": 16
+          },
+          "LEGO 6x1": {
+            "precision": 0.7778,
+            "recall": 0.7,
+            "f1_score": 0.7368,
+            "tp": 21,
+            "fp": 6,
+            "fn": 9
+          }
+        },
+        "confusion_matrix_4x4": [
+          [
+            26,
+            0,
+            0,
+            22
+          ],
+          [
+            1,
+            22,
+            3,
+            12
+          ],
+          [
+            0,
+            0,
+            21,
+            9
+          ],
+          [
+            5,
+            4,
+            3,
+            0
+          ]
+        ],
+        "bom_mismatches": [
+          {
+            "image": "assembly_scene_s20261116_112619_485.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 2
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_113021_042.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_114002_648.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_121149_174.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_121329_067.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_121803_440.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_123103_715.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_123543_674.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_134548_914.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 5,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_140145_370.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_140851_429.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_141638_554.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142041_793.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142329_749.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "single_4x2_s20261111_120620_664.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 4,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 0
+            }
+          }
+        ]
+      }
+    },
+    "two_stage_crop_cnn": {
+      "description": "Zweistufiger Detektor: OpenCV-Vorschläge + Farbinvariantes LegoGeometryCNN",
+      "model_path": "/home/phwt/Desktop/STB/models/baseline/lego_geometry_cnn.pt",
+      "val_metrics": {
+        "num_images": 28,
+        "precision": 0.7857,
+        "recall": 0.4955,
+        "f1_score": 0.6077,
+        "mean_iou": 0.941,
+        "exact_bom_match_rate": 0.4286,
+        "count_mae_per_image": 1.8929,
+        "mean_inference_time_ms": 224.31,
+        "per_class": {
+          "LEGO 2x2": {
+            "precision": 0.913,
+            "recall": 0.4773,
+            "f1_score": 0.6269,
+            "tp": 21,
+            "fp": 2,
+            "fn": 23
+          },
+          "LEGO 4x2": {
+            "precision": 0.7353,
+            "recall": 0.5556,
+            "f1_score": 0.6329,
+            "tp": 25,
+            "fp": 9,
+            "fn": 20
+          },
+          "LEGO 6x1": {
+            "precision": 0.6923,
+            "recall": 0.4091,
+            "f1_score": 0.5143,
+            "tp": 9,
+            "fp": 4,
+            "fn": 13
+          }
+        },
+        "confusion_matrix_4x4": [
+          [
+            21,
+            1,
+            0,
+            22
+          ],
+          [
+            1,
+            25,
+            0,
+            19
+          ],
+          [
+            0,
+            1,
+            9,
+            12
+          ],
+          [
+            1,
+            7,
+            4,
+            0
+          ]
+        ],
+        "bom_mismatches": [
+          {
+            "image": "assembly_scene_s20261116_105535_602.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_122722_424.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_122936_741.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_123256_782.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_134459_533.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_134846_304.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_135654_512.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_140431_083.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 4,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 4,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_141022_111.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 4,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_141911_746.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142124_714.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142145_574.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142315_936.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142348_896.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142520_755.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "single_6x1_s20261111_122803_070.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 3
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            }
+          }
+        ]
+      },
+      "test_metrics": {
+        "num_images": 28,
+        "precision": 0.825,
+        "recall": 0.569,
+        "f1_score": 0.6735,
+        "mean_iou": 0.9177,
+        "exact_bom_match_rate": 0.4286,
+        "count_mae_per_image": 1.6429,
+        "mean_inference_time_ms": 224.41,
+        "per_class": {
+          "LEGO 2x2": {
+            "precision": 0.9259,
+            "recall": 0.5208,
+            "f1_score": 0.6667,
+            "tp": 25,
+            "fp": 2,
+            "fn": 23
+          },
+          "LEGO 4x2": {
+            "precision": 0.75,
+            "recall": 0.5526,
+            "f1_score": 0.6364,
+            "tp": 21,
+            "fp": 7,
+            "fn": 17
+          },
+          "LEGO 6x1": {
+            "precision": 0.8,
+            "recall": 0.6667,
+            "f1_score": 0.7273,
+            "tp": 20,
+            "fp": 5,
+            "fn": 10
+          }
+        },
+        "confusion_matrix_4x4": [
+          [
+            25,
+            0,
+            0,
+            23
+          ],
+          [
+            2,
+            21,
+            2,
+            13
+          ],
+          [
+            0,
+            3,
+            20,
+            7
+          ],
+          [
+            0,
+            4,
+            3,
+            0
+          ]
+        ],
+        "bom_mismatches": [
+          {
+            "image": "assembly_scene_s20261116_112619_485.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_113021_042.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_114002_648.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_121149_174.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_121329_067.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_121803_440.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_123103_715.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_123543_674.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_123944_667.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_134548_914.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 5,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_140145_370.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_140851_429.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_141638_554.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142041_793.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142329_749.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "single_4x2_s20261111_120741_831.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 4,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            }
+          }
+        ]
+      }
+    },
+    "yolov8n_end_to_end": {
+      "description": "YOLOv8n Transfer Learning (End-to-End Objektdetektion auf Baugruppen)",
+      "weights_path": "/home/phwt/Desktop/STB/models/production/best.pt",
+      "onnx_path": "/home/phwt/Desktop/STB/models/production/best.onnx",
+      "val_metrics": {
+        "num_images": 28,
+        "precision": 0.9259,
+        "recall": 0.9009,
+        "f1_score": 0.9132,
+        "mean_iou": 0.9117,
+        "exact_bom_match_rate": 0.75,
+        "count_mae_per_image": 0.6786,
+        "mean_inference_time_ms": 777.66,
+        "per_class": {
+          "LEGO 2x2": {
+            "precision": 0.9318,
+            "recall": 0.9111,
+            "f1_score": 0.9213,
+            "tp": 41,
+            "fp": 3,
+            "fn": 4
+          },
+          "LEGO 4x2": {
+            "precision": 0.9512,
+            "recall": 0.8864,
+            "f1_score": 0.9176,
+            "tp": 39,
+            "fp": 2,
+            "fn": 5
+          },
+          "LEGO 6x1": {
+            "precision": 0.8696,
+            "recall": 0.9091,
+            "f1_score": 0.8889,
+            "tp": 20,
+            "fp": 3,
+            "fn": 2
+          }
+        },
+        "confusion_matrix_4x4": [
+          [
+            41,
+            1,
+            0,
+            3
+          ],
+          [
+            2,
+            39,
+            2,
+            1
+          ],
+          [
+            0,
+            1,
+            20,
+            1
+          ],
+          [
+            1,
+            0,
+            1,
+            0
+          ]
+        ],
+        "bom_mismatches": [
+          {
+            "image": "assembly_scene_s20261116_123256_782.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_134459_533.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_135654_512.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_141022_111.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 4,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 5,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_141911_746.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142315_936.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142348_896.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          }
+        ]
+      },
+      "test_metrics": {
+        "num_images": 28,
+        "precision": 0.9217,
+        "recall": 0.9138,
+        "f1_score": 0.9177,
+        "mean_iou": 0.9005,
+        "exact_bom_match_rate": 0.7143,
+        "count_mae_per_image": 0.5357,
+        "mean_inference_time_ms": 441.14,
+        "per_class": {
+          "LEGO 2x2": {
+            "precision": 0.9592,
+            "recall": 0.94,
+            "f1_score": 0.9495,
+            "tp": 47,
+            "fp": 2,
+            "fn": 3
+          },
+          "LEGO 4x2": {
+            "precision": 0.8889,
+            "recall": 0.8889,
+            "f1_score": 0.8889,
+            "tp": 32,
+            "fp": 4,
+            "fn": 4
+          },
+          "LEGO 6x1": {
+            "precision": 0.9,
+            "recall": 0.9,
+            "f1_score": 0.9,
+            "tp": 27,
+            "fp": 3,
+            "fn": 3
+          }
+        },
+        "confusion_matrix_4x4": [
+          [
+            47,
+            1,
+            0,
+            2
+          ],
+          [
+            1,
+            32,
+            1,
+            2
+          ],
+          [
+            0,
+            0,
+            27,
+            3
+          ],
+          [
+            1,
+            3,
+            2,
+            0
+          ]
+        ],
+        "bom_mismatches": [
+          {
+            "image": "assembly_scene_s20261116_112619_485.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_113021_042.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_114002_648.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_121149_174.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 2
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_123103_715.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_123543_674.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "single_2x2_s20261111_113507_732.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 5,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 5,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "single_4x2_s20261111_120741_831.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 4,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 0
+            }
+          }
+        ],
+        "mAP50": 0.9319,
+        "mAP50_95": 0.7619
+      }
+    },
+    "yolov8n_seg_end_to_end": {
+      "description": "YOLOv8n-seg Instance Segmentation (Baugruppen & Teilverdeckung)",
+      "weights_path": "/home/phwt/Desktop/STB/models/production/best_seg.pt",
+      "val_metrics": {
+        "num_images": 28,
+        "precision": 0.9159,
+        "recall": 0.8829,
+        "f1_score": 0.8991,
+        "mean_iou": 0.8717,
+        "exact_bom_match_rate": 0.75,
+        "count_mae_per_image": 0.5714,
+        "mean_inference_time_ms": 456.44,
+        "per_class": {
+          "LEGO 2x2": {
+            "precision": 0.913,
+            "recall": 0.9333,
+            "f1_score": 0.9231,
+            "tp": 42,
+            "fp": 4,
+            "fn": 3
+          },
+          "LEGO 4x2": {
+            "precision": 0.95,
+            "recall": 0.8636,
+            "f1_score": 0.9048,
+            "tp": 38,
+            "fp": 2,
+            "fn": 6
+          },
+          "LEGO 6x1": {
+            "precision": 0.8571,
+            "recall": 0.8182,
+            "f1_score": 0.8372,
+            "tp": 18,
+            "fp": 3,
+            "fn": 4
+          }
+        },
+        "confusion_matrix_4x4": [
+          [
+            42,
+            0,
+            0,
+            3
+          ],
+          [
+            1,
+            38,
+            2,
+            3
+          ],
+          [
+            0,
+            1,
+            18,
+            3
+          ],
+          [
+            3,
+            1,
+            1,
+            0
+          ]
+        ],
+        "bom_mismatches": [
+          {
+            "image": "assembly_scene_s20261116_105535_602.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_134459_533.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_135654_512.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_141022_111.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 4,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 4,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_141911_746.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142315_936.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142348_896.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          }
+        ]
+      },
+      "test_metrics": {
+        "num_images": 28,
+        "precision": 0.8649,
+        "recall": 0.8276,
+        "f1_score": 0.8458,
+        "mean_iou": 0.8815,
+        "exact_bom_match_rate": 0.5714,
+        "count_mae_per_image": 0.75,
+        "mean_inference_time_ms": 438.8,
+        "per_class": {
+          "LEGO 2x2": {
+            "precision": 0.8125,
+            "recall": 0.78,
+            "f1_score": 0.7959,
+            "tp": 39,
+            "fp": 9,
+            "fn": 11
+          },
+          "LEGO 4x2": {
+            "precision": 0.9062,
+            "recall": 0.8056,
+            "f1_score": 0.8529,
+            "tp": 29,
+            "fp": 3,
+            "fn": 7
+          },
+          "LEGO 6x1": {
+            "precision": 0.9032,
+            "recall": 0.9333,
+            "f1_score": 0.918,
+            "tp": 28,
+            "fp": 3,
+            "fn": 2
+          }
+        },
+        "confusion_matrix_4x4": [
+          [
+            39,
+            3,
+            0,
+            8
+          ],
+          [
+            3,
+            29,
+            0,
+            4
+          ],
+          [
+            0,
+            0,
+            28,
+            2
+          ],
+          [
+            6,
+            0,
+            3,
+            0
+          ]
+        ],
+        "bom_mismatches": [
+          {
+            "image": "assembly_scene_s20261116_112619_485.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_113021_042.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 2
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_114002_648.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_121149_174.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 2
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_121329_067.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_121803_440.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_123103_715.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 2,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_140851_429.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "assembly_scene_s20261116_142041_793.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 2,
+              "LEGO 6x1": 1
+            },
+            "pred_counts": {
+              "LEGO 2x2": 3,
+              "LEGO 4x2": 1,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "single_2x2_s20261111_113507_732.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 5,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 5,
+              "LEGO 4x2": 0,
+              "LEGO 6x1": 1
+            }
+          },
+          {
+            "image": "single_4x2_s20261111_120620_664.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 4,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 0
+            }
+          },
+          {
+            "image": "single_4x2_s20261111_120741_831.jpg",
+            "gt_counts": {
+              "LEGO 2x2": 0,
+              "LEGO 4x2": 4,
+              "LEGO 6x1": 0
+            },
+            "pred_counts": {
+              "LEGO 2x2": 1,
+              "LEGO 4x2": 3,
+              "LEGO 6x1": 0
+            }
+          }
+        ],
+        "mAP50": 0.8968,
+        "mAP50_95": 0.7628,
+        "mask_mAP50": 0.8625
+      }
+    }
+  }
+}

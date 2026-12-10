@@ -1,0 +1,35 @@
+{
+  "num_train_background_samples": 256,
+  "num_test_explained_samples": 60,
+  "global_mean_abs_shap": {
+    "aspect_ratio": 0.1628,
+    "norm_area": 0.1402,
+    "perimeter_ratio": 0.1217,
+    "extent": 0.0176,
+    "solidity": 0.0074
+  },
+  "per_class_mean_abs_shap": {
+    "LEGO 2x2": {
+      "aspect_ratio": 0.1563,
+      "norm_area": 0.1957,
+      "solidity": 0.0082,
+      "extent": 0.0238,
+      "perimeter_ratio": 0.0917
+    },
+    "LEGO 4x2": {
+      "aspect_ratio": 0.1385,
+      "norm_area": 0.1971,
+      "solidity": 0.0067,
+      "extent": 0.0232,
+      "perimeter_ratio": 0.1009
+    },
+    "LEGO 6x1": {
+      "aspect_ratio": 0.1936,
+      "norm_area": 0.0277,
+      "solidity": 0.0075,
+      "extent": 0.0059,
+      "perimeter_ratio": 0.1725
+    }
+  },
+  "key_finding": "Das wichtigste Entscheidungsmerkmal ist 'aspect_ratio' (|SHAP|=0.1628), gefolgt von 'norm_area' (0.1402) und 'perimeter_ratio' (0.1217)."
+}

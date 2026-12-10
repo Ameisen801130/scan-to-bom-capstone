@@ -68,8 +68,12 @@ def split_dataset_leakage_free(
     train_ratio = float(cfg["data"]["train_ratio"])
     val_ratio = float(cfg["data"]["val_ratio"])
 
-    # Gruppiere alle gültigen Bilder nach ihrer eindeutigen scene_id
+    # Gruppiere alle gültigen Bilder nach ihrer eindeutigen scene_id und ihrem Aufnahmetyp
+    # (Stratifizierung nach single_2x2, single_4x2, single_6x1, mixed_scene, background),
+    # damit in Train (70%), Val (15%) und Test (15%) jede Steinklasse und gemischte Szenen
+    # exakt proportional vertreten sind!
     scene_to_images: Dict[str, List[Path]] = {}
+    stratum_to_scenes: Dict[str, List[str]] = {}
     for img_path in sorted(raw_dir.glob("*.jpg")):
         lbl_path = img_path.with_suffix(".txt")
         if not lbl_path.exists():
@@ -79,26 +83,35 @@ def split_dataset_leakage_free(
             continue
         s_id = extract_scene_id(img_path)
         scene_to_images.setdefault(s_id, []).append(img_path)
+        prefix = img_path.stem.split("_s20")[0]
+        if s_id not in stratum_to_scenes.get(prefix, []):
+            stratum_to_scenes.setdefault(prefix, []).append(s_id)
 
-    scene_ids = sorted(scene_to_images.keys())
     rng = random.Random(seed)
-    rng.shuffle(scene_ids)
+    train_scenes: Set[str] = set()
+    val_scenes: Set[str] = set()
+    test_scenes: Set[str] = set()
 
-    n_scenes = len(scene_ids)
-    if n_scenes >= 3:
-        n_train = max(1, int(round(n_scenes * train_ratio)))
-        n_val = max(1, int(round(n_scenes * val_ratio)))
-        if n_train + n_val >= n_scenes:
-            n_train = max(1, n_scenes - 2)
-            n_val = 1
-    elif n_scenes == 2:
-        n_train, n_val = 1, 1
-    else:
-        n_train, n_val = n_scenes, 0
+    for prefix in sorted(stratum_to_scenes.keys()):
+        s_list = sorted(stratum_to_scenes[prefix])
+        rng.shuffle(s_list)
+        k = len(s_list)
+        if k >= 3:
+            kt = max(1, int(round(k * train_ratio)))
+            kv = max(1, int(round(k * val_ratio)))
+            if kt + kv >= k:
+                kt = max(1, k - 2)
+                kv = 1
+        elif k == 2:
+            kt, kv = 1, 1
+        else:
+            kt, kv = k, 0
 
-    train_scenes = set(scene_ids[:n_train])
-    val_scenes = set(scene_ids[n_train : n_train + n_val])
-    test_scenes = set(scene_ids[n_train + n_val :])
+        train_scenes.update(s_list[:kt])
+        val_scenes.update(s_list[kt : kt + kv])
+        test_scenes.update(s_list[kt + kv :])
+
+    n_scenes = len(scene_to_images)
 
     # Strikte Prüfung auf 0 % Data Leakage zwischen den Splits
     assert train_scenes.isdisjoint(val_scenes), "Data Leakage zwischen Train und Val!"
@@ -200,3 +213,4 @@ def split_dataset_leakage_free(
 if __name__ == "__main__":
     result = split_dataset_leakage_free()
     print(json.dumps(result, indent=2, ensure_ascii=False))
+

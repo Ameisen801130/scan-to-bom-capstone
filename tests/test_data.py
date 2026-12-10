@@ -1,6 +1,7 @@
 """Automatisierte Tests für Baustein 1: Auto-Labeler, Farb-Extraktor, Validierung & Leakage-freien Split."""
 
 from pathlib import Path
+import json
 import tempfile
 import unittest
 
@@ -13,6 +14,10 @@ from src.data.auto_labeler import (
     save_labeled_sample,
 )
 from src.data.color_extractor import extract_dominant_color_name
+from src.data.shared_camera_hub import (
+    _build_candidates_from_editor,
+    _compute_dataset_counts,
+)
 from src.data.split import split_dataset_leakage_free
 from src.data.validate import validate_raw_dataset
 
@@ -68,6 +73,89 @@ class TestDataEngineeringPhase2(unittest.TestCase):
         self.assertEqual(detected_classes, [0, 1, 2])
         detected_colors = [c.color_name for c in candidates]
         self.assertEqual(detected_colors, ["rot", "gelb", "blau"])
+
+    def test_side_camera_capture_metadata_is_saved(self) -> None:
+        """Stellt sicher, dass Seitenansichts-Datensätze ihre Perspektive kennzeichnen."""
+        img = self._create_synthetic_table_with_bricks()
+        candidates = detect_and_prelabel_bricks(img, forced_class_id=None)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            image_path, _, metadata_path = save_labeled_sample(
+                bgr_image=img,
+                candidates=candidates,
+                output_dir=Path(tmp),
+                scene_id="s001",
+                capture_mode="side_assembly_scene",
+                camera_view="side",
+            )
+
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+            self.assertEqual(metadata["camera_view"], "side")
+            self.assertTrue(image_path.name.startswith("side_"))
+
+    def test_paired_view_editor_boxes_are_clamped_and_normalized_per_frame(self) -> None:
+        """Prüft, dass Boxen je Kameraansicht auf deren Bildgröße normalisiert werden."""
+        frame = np.zeros((100, 200, 3), dtype=np.uint8)
+        candidates = _build_candidates_from_editor(
+            frame,
+            [
+                {
+                    "class_id": 1,
+                    "color_name": "blau",
+                    "x1": -10,
+                    "y1": 10,
+                    "x2": 250,
+                    "y2": 60,
+                }
+            ],
+        )
+
+        self.assertEqual(len(candidates), 1)
+        self.assertEqual(candidates[0].bbox_xyxy, (0, 10, 200, 60))
+        self.assertEqual(candidates[0].yolo_xywhn, (0.5, 0.35, 1.0, 0.5))
+
+    def test_side_capture_counts_are_separate_from_top_down_counts(self) -> None:
+        """Prüft, dass der Seitenkamera-Zähler nur Seitenansicht-Metadaten zählt."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            raw_dir = root / "raw"
+            drift_dir = root / "drift"
+            side_raw_dir = root / "raw_side"
+            side_drift_dir = root / "drift_side"
+            raw_dir.mkdir()
+            side_raw_dir.mkdir()
+
+            (raw_dir / "top_down.jpg").touch()
+            (raw_dir / "top_down.json").write_text(
+                json.dumps({"class_counts": {"LEGO 2x2": 9}}),
+                encoding="utf-8",
+            )
+            (side_raw_dir / "side_capture.jpg").touch()
+            (side_raw_dir / "side_capture.json").write_text(
+                json.dumps(
+                    {
+                        "class_counts": {
+                            "LEGO 2x2": 0,
+                            "LEGO 4x2": 1,
+                            "LEGO 6x1": 0,
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            counts = _compute_dataset_counts(
+                raw_dir,
+                drift_dir,
+                side_raw_dir,
+                side_drift_dir,
+            )
+
+            self.assertEqual(counts["side_capture_count"], 1)
+            self.assertEqual(
+                counts["side_class_counts"],
+                {"LEGO 2x2": 0, "LEGO 4x2": 1, "LEGO 6x1": 0},
+            )
 
     def test_validate_and_leakage_free_split_pipeline(self) -> None:
         """Prüft die Speicherung, Datenvalidierung und den 0%-Data-Leakage-Split."""

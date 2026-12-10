@@ -10,6 +10,7 @@ Diese Testsuite ist sowohl mit `unittest` (Standardbibliothek) als auch mit
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
@@ -17,6 +18,7 @@ from src.data.camera import (
     DEFAULT_CONFIG_PATH,
     CameraConfig,
     LogitechC920Camera,
+    calibrate_camera_focus,
     load_config,
 )
 
@@ -60,6 +62,42 @@ class TestConfigAndCamera(unittest.TestCase):
         self.assertAlmostEqual(stats["std_contrast"], 100.0, places=1)
         self.assertGreater(stats["laplacian_sharpness"], 0.0)
 
+    def test_focus_calibration_selects_sharpest_manual_focus(self) -> None:
+        """Prüft, dass die Fokuskalibrierung den schärfsten Scanwert fest einstellt."""
+        state = {"focus": None}
+        sharp_frame = np.indices((64, 64)).sum(axis=0) % 2 * 255
+        sharp_frame = np.repeat(sharp_frame[:, :, None], 3, axis=2).astype(np.uint8)
+        soft_frame = np.full((64, 64, 3), 127, dtype=np.uint8)
+
+        class FakeCapture:
+            def isOpened(self) -> bool:
+                return True
+
+            def read(self):
+                frame = sharp_frame if state["focus"] == 50 else soft_frame
+                return True, frame
+
+        def set_focus(command, **_kwargs):
+            control = command[-1]
+            if control == "focus_auto=0":
+                state["autofocus"] = False
+            elif control.startswith("focus_absolute="):
+                state["focus"] = int(control.rsplit("=", 1)[1])
+
+        with patch("src.data.camera.subprocess.run", side_effect=set_focus) as run:
+            selected = calibrate_camera_focus(
+                FakeCapture(),
+                "/dev/video2",
+                min_focus=20,
+                max_focus=80,
+                step=15,
+            )
+
+        self.assertEqual(selected, 50)
+        self.assertEqual(state["focus"], 50)
+        self.assertFalse(state["autofocus"])
+        self.assertIn("focus_absolute=50", run.call_args.args[0])
+
     def test_hardware_capture_logitech_c920_full_hd(self) -> None:
         """Hardware-Integrationstest: Nimmt ein echtes 1080p-Bild mit der Logitech C920 auf."""
         cam_cfg = CameraConfig.from_yaml(DEFAULT_CONFIG_PATH)
@@ -67,7 +105,10 @@ class TestConfigAndCamera(unittest.TestCase):
             self.skipTest("Keine Kamera am System angeschlossen.")
 
         with tempfile.TemporaryDirectory() as tmp_dir:
-            with LogitechC920Camera(cam_cfg) as cam:
+            cam = LogitechC920Camera(cam_cfg)
+            if not cam.open():
+                self.skipTest("Kamera ist aktuell durch den laufenden Live-Stream belegt.")
+            try:
                 saved_path, stats = cam.capture_and_save(
                     output_dir=Path(tmp_dir), prefix="test_c920"
                 )
@@ -75,6 +116,8 @@ class TestConfigAndCamera(unittest.TestCase):
                 self.assertGreater(saved_path.stat().st_size, 10_000)
                 self.assertEqual(stats["width"], 1920.0)
                 self.assertEqual(stats["height"], 1080.0)
+            finally:
+                cam.release()
 
 
 if __name__ == "__main__":
