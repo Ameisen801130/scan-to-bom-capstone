@@ -1,0 +1,25 @@
+{
+  "view": "top",
+  "run_dir": "/home/phwt/Desktop/STB/logs/yolo_runs/final_top",
+  "started_weight": "/home/phwt/Desktop/STB/models/yolov8n.pt",
+  "target_weight": "/home/phwt/Desktop/STB/models/candidate/top_best.pt",
+  "epochs_requested": 100,
+  "epochs_completed": 61,
+  "patience": 20,
+  "best_epoch": 49,
+  "training_duration_seconds": 3005.72,
+  "seconds_per_epoch": 49.27,
+  "val_precision": 0.9398689150809689,
+  "val_recall": 0.9388888888888888,
+  "val_map50": 0.9517130308681191,
+  "val_map50_95": 0.7355418813230991,
+  "curve_assessment": {
+    "assessment": "gut",
+    "reason": "Der Validierungsfehler ist am Ende weitgehend stabil.",
+    "best_epoch": 49,
+    "figure": "/home/phwt/Desktop/STB/reports/figures/final_top_learning_curves.png"
+  },
+  "test_split_used": false,
+  "mlflow_experiment": "STB_Final",
+  "mlflow_run_id": "1db49c72a2c44ad5808dd93f5b9e82e1"
+}

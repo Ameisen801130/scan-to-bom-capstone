@@ -1,0 +1,769 @@
+{
+  "test_split_used": false,
+  "eval_conf": 0.25,
+  "review_conf": 0.7,
+  "all_val_scene_count": 17,
+  "old_val_scene_count": 12,
+  "all_val": {
+    "pilot": {
+      "detection_metrics": {
+        "top": {
+          "precision": 0.9023,
+          "recall": 0.821,
+          "map50": 0.9237,
+          "map50_95": 0.6905
+        },
+        "side": {
+          "precision": 0.9494,
+          "recall": 0.9617,
+          "map50": 0.9733,
+          "map50_95": 0.7858
+        }
+      },
+      "bom_metrics": {
+        "scene_count": 17,
+        "top_only": {
+          "exact_bom_rate": 0.4706,
+          "exact_count": 8,
+          "count_mae_per_scene": 1.0
+        },
+        "side_only": {
+          "exact_bom_rate": 0.6471,
+          "exact_count": 11,
+          "count_mae_per_scene": 0.6471
+        },
+        "fusion_with_ampel": {
+          "exact_bom_rate": 0.6471,
+          "exact_count": 11,
+          "count_mae_per_scene": 0.5882,
+          "yellow_count": 14,
+          "yellow_rate": 0.8235,
+          "false_green_count": 0,
+          "false_green_rate": 0.0
+        },
+        "wrong_scenes_for_fusion": [
+          {
+            "scene_id": "s20261210_161059_861",
+            "expected": {
+              "0": 1,
+              "1": 1,
+              "2": 1
+            },
+            "top": {
+              "0": 1,
+              "1": 1,
+              "2": 1
+            },
+            "side": {
+              "0": 1,
+              "1": 2,
+              "2": 1
+            },
+            "fused": {
+              "0": 1,
+              "1": 2,
+              "2": 1
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 4x2 (Top 1, Side 2)",
+              "Unsicherer Stein: LEGO 4x2 mit 29 % (Side)",
+              "Unsicherer Stein: LEGO 6x1 mit 70 % (Top)"
+            ]
+          },
+          {
+            "scene_id": "s20261210_173815_164",
+            "expected": {
+              "0": 1,
+              "1": 3,
+              "2": 1
+            },
+            "top": {
+              "0": 2,
+              "1": 1,
+              "2": 1
+            },
+            "side": {
+              "0": 1,
+              "1": 3,
+              "2": 1
+            },
+            "fused": {
+              "0": 2,
+              "1": 3,
+              "2": 1
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 1)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 1, Side 3)",
+              "Mehr Steine als eine Kamera gesehen hat \u2013 m\u00f6gliche Verwechslung oder verdeckter Stein, bitte pr\u00fcfen",
+              "Unsicherer Stein: LEGO 2x2 mit 47 % (Top)"
+            ]
+          },
+          {
+            "scene_id": "s20261210_174732_193",
+            "expected": {
+              "0": 2,
+              "1": 2,
+              "2": 1
+            },
+            "top": {
+              "0": 2,
+              "1": 2,
+              "2": 0
+            },
+            "side": {
+              "0": 3,
+              "1": 0,
+              "2": 1
+            },
+            "fused": {
+              "0": 3,
+              "1": 2,
+              "2": 1
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 3)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 2, Side 0)",
+              "Top und Side uneinig bei LEGO 6x1 (Top 0, Side 1)",
+              "Mehr Steine als eine Kamera gesehen hat \u2013 m\u00f6gliche Verwechslung oder verdeckter Stein, bitte pr\u00fcfen"
+            ]
+          },
+          {
+            "scene_id": "s20261211_094930_480",
+            "expected": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            },
+            "top": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            },
+            "side": {
+              "0": 0,
+              "1": 2,
+              "2": 2
+            },
+            "fused": {
+              "0": 0,
+              "1": 2,
+              "2": 2
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 4x2 (Top 1, Side 2)",
+              "Unsicherer Stein: LEGO 4x2 mit 39 % (Side)"
+            ]
+          },
+          {
+            "scene_id": "s20261211_140621_465",
+            "expected": {
+              "0": 2,
+              "1": 3,
+              "2": 0
+            },
+            "top": {
+              "0": 4,
+              "1": 4,
+              "2": 0
+            },
+            "side": {
+              "0": 2,
+              "1": 1,
+              "2": 0
+            },
+            "fused": {
+              "0": 4,
+              "1": 4,
+              "2": 0
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 4, Side 2)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 4, Side 1)",
+              "Unsicherer Stein: LEGO 2x2 mit 52 % (Top)",
+              "Unsicherer Stein: LEGO 2x2 mit 46 % (Top)",
+              "Unsicherer Stein: LEGO 4x2 mit 50 % (Top)",
+              "Unsicherer Stein: LEGO 4x2 mit 26 % (Top)"
+            ]
+          },
+          {
+            "scene_id": "s20261211_140831_730",
+            "expected": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            },
+            "top": {
+              "0": 2,
+              "1": 0,
+              "2": 2
+            },
+            "side": {
+              "0": 1,
+              "1": 0,
+              "2": 1
+            },
+            "fused": {
+              "0": 2,
+              "1": 0,
+              "2": 2
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 1)",
+              "Top und Side uneinig bei LEGO 6x1 (Top 2, Side 1)"
+            ]
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "detection_metrics": {
+        "top": {
+          "precision": 0.9399,
+          "recall": 0.9389,
+          "map50": 0.9517,
+          "map50_95": 0.7355
+        },
+        "side": {
+          "precision": 0.9291,
+          "recall": 0.921,
+          "map50": 0.9832,
+          "map50_95": 0.76
+        }
+      },
+      "bom_metrics": {
+        "scene_count": 17,
+        "top_only": {
+          "exact_bom_rate": 0.5294,
+          "exact_count": 9,
+          "count_mae_per_scene": 0.7059
+        },
+        "side_only": {
+          "exact_bom_rate": 0.6471,
+          "exact_count": 11,
+          "count_mae_per_scene": 0.7059
+        },
+        "fusion_with_ampel": {
+          "exact_bom_rate": 0.6471,
+          "exact_count": 11,
+          "count_mae_per_scene": 0.5294,
+          "yellow_count": 10,
+          "yellow_rate": 0.5882,
+          "false_green_count": 0,
+          "false_green_rate": 0.0
+        },
+        "wrong_scenes_for_fusion": [
+          {
+            "scene_id": "s20261210_173815_164",
+            "expected": {
+              "0": 1,
+              "1": 3,
+              "2": 1
+            },
+            "top": {
+              "0": 2,
+              "1": 3,
+              "2": 1
+            },
+            "side": {
+              "0": 1,
+              "1": 3,
+              "2": 1
+            },
+            "fused": {
+              "0": 2,
+              "1": 3,
+              "2": 1
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 1)",
+              "Unsicherer Stein: LEGO 2x2 mit 51 % (Top)",
+              "Unsicherer Stein: LEGO 4x2 mit 36 % (Top)"
+            ]
+          },
+          {
+            "scene_id": "s20261210_174732_193",
+            "expected": {
+              "0": 2,
+              "1": 2,
+              "2": 1
+            },
+            "top": {
+              "0": 2,
+              "1": 2,
+              "2": 0
+            },
+            "side": {
+              "0": 3,
+              "1": 0,
+              "2": 1
+            },
+            "fused": {
+              "0": 3,
+              "1": 2,
+              "2": 1
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 3)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 2, Side 0)",
+              "Top und Side uneinig bei LEGO 6x1 (Top 0, Side 1)",
+              "Mehr Steine als eine Kamera gesehen hat \u2013 m\u00f6gliche Verwechslung oder verdeckter Stein, bitte pr\u00fcfen",
+              "Unsicherer Stein: LEGO 2x2 mit 67 % (Side)"
+            ]
+          },
+          {
+            "scene_id": "s20261211_094006_644",
+            "expected": {
+              "0": 3,
+              "1": 0,
+              "2": 0
+            },
+            "top": {
+              "0": 2,
+              "1": 0,
+              "2": 0
+            },
+            "side": {
+              "0": 3,
+              "1": 2,
+              "2": 0
+            },
+            "fused": {
+              "0": 3,
+              "1": 2,
+              "2": 0
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 3)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 0, Side 2)",
+              "Unsicherer Stein: LEGO 2x2 mit 30 % (Side)",
+              "Unsicherer Stein: LEGO 2x2 mit 28 % (Side)",
+              "Unsicherer Stein: LEGO 4x2 mit 69 % (Side)",
+              "Unsicherer Stein: LEGO 4x2 mit 54 % (Side)"
+            ]
+          },
+          {
+            "scene_id": "s20261211_094930_480",
+            "expected": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            },
+            "top": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            },
+            "side": {
+              "0": 0,
+              "1": 2,
+              "2": 1
+            },
+            "fused": {
+              "0": 0,
+              "1": 2,
+              "2": 2
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 4x2 (Top 1, Side 2)",
+              "Top und Side uneinig bei LEGO 6x1 (Top 2, Side 1)",
+              "Mehr Steine als eine Kamera gesehen hat \u2013 m\u00f6gliche Verwechslung oder verdeckter Stein, bitte pr\u00fcfen"
+            ]
+          },
+          {
+            "scene_id": "s20261211_140621_465",
+            "expected": {
+              "0": 2,
+              "1": 3,
+              "2": 0
+            },
+            "top": {
+              "0": 4,
+              "1": 3,
+              "2": 0
+            },
+            "side": {
+              "0": 2,
+              "1": 1,
+              "2": 0
+            },
+            "fused": {
+              "0": 4,
+              "1": 3,
+              "2": 0
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 4, Side 2)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 3, Side 1)",
+              "Unsicherer Stein: LEGO 2x2 mit 29 % (Top)",
+              "Unsicherer Stein: LEGO 2x2 mit 25 % (Top)",
+              "Unsicherer Stein: LEGO 4x2 mit 57 % (Top)"
+            ]
+          },
+          {
+            "scene_id": "s20261211_140831_730",
+            "expected": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            },
+            "top": {
+              "0": 2,
+              "1": 0,
+              "2": 2
+            },
+            "side": {
+              "0": 1,
+              "1": 1,
+              "2": 1
+            },
+            "fused": {
+              "0": 2,
+              "1": 1,
+              "2": 2
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 1)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 0, Side 1)",
+              "Top und Side uneinig bei LEGO 6x1 (Top 2, Side 1)",
+              "Mehr Steine als eine Kamera gesehen hat \u2013 m\u00f6gliche Verwechslung oder verdeckter Stein, bitte pr\u00fcfen",
+              "Unsicherer Stein: LEGO 4x2 mit 67 % (Side)"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "old_12_val": {
+    "pilot": {
+      "detection_metrics": {
+        "top": {
+          "precision": 0.9336,
+          "recall": 0.8206,
+          "map50": 0.9464,
+          "map50_95": 0.6988
+        },
+        "side": {
+          "precision": 0.944,
+          "recall": 0.9701,
+          "map50": 0.9724,
+          "map50_95": 0.7571
+        }
+      },
+      "bom_metrics": {
+        "scene_count": 12,
+        "top_only": {
+          "exact_bom_rate": 0.6667,
+          "exact_count": 8,
+          "count_mae_per_scene": 0.5833
+        },
+        "side_only": {
+          "exact_bom_rate": 0.6667,
+          "exact_count": 8,
+          "count_mae_per_scene": 0.5
+        },
+        "fusion_with_ampel": {
+          "exact_bom_rate": 0.6667,
+          "exact_count": 8,
+          "count_mae_per_scene": 0.3333,
+          "yellow_count": 9,
+          "yellow_rate": 0.75,
+          "false_green_count": 0,
+          "false_green_rate": 0.0
+        },
+        "wrong_scenes_for_fusion": [
+          {
+            "scene_id": "s20261210_161059_861",
+            "expected": {
+              "0": 1,
+              "1": 1,
+              "2": 1
+            },
+            "top": {
+              "0": 1,
+              "1": 1,
+              "2": 1
+            },
+            "side": {
+              "0": 1,
+              "1": 2,
+              "2": 1
+            },
+            "fused": {
+              "0": 1,
+              "1": 2,
+              "2": 1
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 4x2 (Top 1, Side 2)",
+              "Unsicherer Stein: LEGO 4x2 mit 29 % (Side)",
+              "Unsicherer Stein: LEGO 6x1 mit 70 % (Top)"
+            ]
+          },
+          {
+            "scene_id": "s20261210_173815_164",
+            "expected": {
+              "0": 1,
+              "1": 3,
+              "2": 1
+            },
+            "top": {
+              "0": 2,
+              "1": 1,
+              "2": 1
+            },
+            "side": {
+              "0": 1,
+              "1": 3,
+              "2": 1
+            },
+            "fused": {
+              "0": 2,
+              "1": 3,
+              "2": 1
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 1)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 1, Side 3)",
+              "Mehr Steine als eine Kamera gesehen hat \u2013 m\u00f6gliche Verwechslung oder verdeckter Stein, bitte pr\u00fcfen",
+              "Unsicherer Stein: LEGO 2x2 mit 47 % (Top)"
+            ]
+          },
+          {
+            "scene_id": "s20261210_174732_193",
+            "expected": {
+              "0": 2,
+              "1": 2,
+              "2": 1
+            },
+            "top": {
+              "0": 2,
+              "1": 2,
+              "2": 0
+            },
+            "side": {
+              "0": 3,
+              "1": 0,
+              "2": 1
+            },
+            "fused": {
+              "0": 3,
+              "1": 2,
+              "2": 1
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 3)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 2, Side 0)",
+              "Top und Side uneinig bei LEGO 6x1 (Top 0, Side 1)",
+              "Mehr Steine als eine Kamera gesehen hat \u2013 m\u00f6gliche Verwechslung oder verdeckter Stein, bitte pr\u00fcfen"
+            ]
+          },
+          {
+            "scene_id": "s20261211_094930_480",
+            "expected": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            },
+            "top": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            },
+            "side": {
+              "0": 0,
+              "1": 2,
+              "2": 2
+            },
+            "fused": {
+              "0": 0,
+              "1": 2,
+              "2": 2
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 4x2 (Top 1, Side 2)",
+              "Unsicherer Stein: LEGO 4x2 mit 39 % (Side)"
+            ]
+          }
+        ]
+      }
+    },
+    "candidate": {
+      "detection_metrics": {
+        "top": {
+          "precision": 0.9734,
+          "recall": 0.941,
+          "map50": 0.9623,
+          "map50_95": 0.7409
+        },
+        "side": {
+          "precision": 0.8455,
+          "recall": 0.9722,
+          "map50": 0.9759,
+          "map50_95": 0.7287
+        }
+      },
+      "bom_metrics": {
+        "scene_count": 12,
+        "top_only": {
+          "exact_bom_rate": 0.75,
+          "exact_count": 9,
+          "count_mae_per_scene": 0.25
+        },
+        "side_only": {
+          "exact_bom_rate": 0.6667,
+          "exact_count": 8,
+          "count_mae_per_scene": 0.6667
+        },
+        "fusion_with_ampel": {
+          "exact_bom_rate": 0.6667,
+          "exact_count": 8,
+          "count_mae_per_scene": 0.4167,
+          "yellow_count": 5,
+          "yellow_rate": 0.4167,
+          "false_green_count": 0,
+          "false_green_rate": 0.0
+        },
+        "wrong_scenes_for_fusion": [
+          {
+            "scene_id": "s20261210_173815_164",
+            "expected": {
+              "0": 1,
+              "1": 3,
+              "2": 1
+            },
+            "top": {
+              "0": 2,
+              "1": 3,
+              "2": 1
+            },
+            "side": {
+              "0": 1,
+              "1": 3,
+              "2": 1
+            },
+            "fused": {
+              "0": 2,
+              "1": 3,
+              "2": 1
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 1)",
+              "Unsicherer Stein: LEGO 2x2 mit 51 % (Top)",
+              "Unsicherer Stein: LEGO 4x2 mit 36 % (Top)"
+            ]
+          },
+          {
+            "scene_id": "s20261210_174732_193",
+            "expected": {
+              "0": 2,
+              "1": 2,
+              "2": 1
+            },
+            "top": {
+              "0": 2,
+              "1": 2,
+              "2": 0
+            },
+            "side": {
+              "0": 3,
+              "1": 0,
+              "2": 1
+            },
+            "fused": {
+              "0": 3,
+              "1": 2,
+              "2": 1
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 3)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 2, Side 0)",
+              "Top und Side uneinig bei LEGO 6x1 (Top 0, Side 1)",
+              "Mehr Steine als eine Kamera gesehen hat \u2013 m\u00f6gliche Verwechslung oder verdeckter Stein, bitte pr\u00fcfen",
+              "Unsicherer Stein: LEGO 2x2 mit 67 % (Side)"
+            ]
+          },
+          {
+            "scene_id": "s20261211_094006_644",
+            "expected": {
+              "0": 3,
+              "1": 0,
+              "2": 0
+            },
+            "top": {
+              "0": 2,
+              "1": 0,
+              "2": 0
+            },
+            "side": {
+              "0": 3,
+              "1": 2,
+              "2": 0
+            },
+            "fused": {
+              "0": 3,
+              "1": 2,
+              "2": 0
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 2x2 (Top 2, Side 3)",
+              "Top und Side uneinig bei LEGO 4x2 (Top 0, Side 2)",
+              "Unsicherer Stein: LEGO 2x2 mit 30 % (Side)",
+              "Unsicherer Stein: LEGO 2x2 mit 28 % (Side)",
+              "Unsicherer Stein: LEGO 4x2 mit 69 % (Side)",
+              "Unsicherer Stein: LEGO 4x2 mit 54 % (Side)"
+            ]
+          },
+          {
+            "scene_id": "s20261211_094930_480",
+            "expected": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            },
+            "top": {
+              "0": 0,
+              "1": 1,
+              "2": 2
+            },
+            "side": {
+              "0": 0,
+              "1": 2,
+              "2": 1
+            },
+            "fused": {
+              "0": 0,
+              "1": 2,
+              "2": 2
+            },
+            "ampel": "gelb",
+            "gruende": [
+              "Top und Side uneinig bei LEGO 4x2 (Top 1, Side 2)",
+              "Top und Side uneinig bei LEGO 6x1 (Top 2, Side 1)",
+              "Mehr Steine als eine Kamera gesehen hat \u2013 m\u00f6gliche Verwechslung oder verdeckter Stein, bitte pr\u00fcfen"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

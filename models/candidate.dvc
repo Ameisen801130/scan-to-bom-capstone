@@ -1,0 +1,6 @@
+outs:
+- md5: f191f55fef05531fde54bc27836f6b21.dir
+  size: 12448040
+  nfiles: 2
+  hash: md5
+  path: candidate

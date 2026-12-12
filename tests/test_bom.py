@@ -4,8 +4,65 @@ from pathlib import Path
 import numpy as np
 
 from src.bom.generator import draw_detections_overlay, generate_bom
+from src.bom.assembly_fusion import evaluate_assembly_pair, fuse_assembly_views
 from src.models.baseline import DetectionResult
 from src.visualization.pdf_export import export_bom_to_pdf
+
+
+def test_fuse_assembly_views_counts_each_physical_variant_only_once() -> None:
+    top = [
+        DetectionResult(0, "LEGO 2x2", 0.95, (10, 10, 50, 50), "rot"),
+        DetectionResult(0, "LEGO 2x2", 0.90, (60, 10, 100, 50), "rot"),
+        DetectionResult(1, "LEGO 4x2", 0.94, (110, 10, 190, 50), "blau"),
+    ]
+    side = [
+        DetectionResult(0, "LEGO 2x2", 0.96, (12, 12, 52, 52), "rot"),
+        DetectionResult(1, "LEGO 4x2", 0.93, (112, 12, 192, 52), "blau"),
+    ]
+
+    fused = fuse_assembly_views(top, side)
+
+    assert len(fused) == 3
+    assert sum(det.class_id == 0 for det in fused) == 2
+    assert sum(det.class_id == 1 for det in fused) == 1
+
+
+def test_fuse_assembly_views_uses_visibility_candidates_and_inventory_limit() -> None:
+    top = [
+        DetectionResult(2, "LEGO 6x1", 0.88, (20, 20, 100, 40), "orange"),
+    ]
+    side = []
+    inventory = [
+        {"brick_id": "B1", "class_id": 2, "color_name": "orange"},
+    ]
+
+    fused = fuse_assembly_views(top, side, inventory)
+    assert len(fused) == 1
+    assert fused[0].color_name == "orange"
+
+
+def test_evaluate_assembly_pair_reports_missing_variant() -> None:
+    inventory = [
+        {"brick_id": "B1", "class_id": 0, "color_name": "rot"},
+        {"brick_id": "B2", "class_id": 0, "color_name": "rot"},
+        {"brick_id": "B3", "class_id": 1, "color_name": "blau"},
+    ]
+    top = [
+        DetectionResult(0, "LEGO 2x2", 0.95, (10, 10, 50, 50), "rot"),
+        DetectionResult(1, "LEGO 4x2", 0.94, (60, 10, 140, 50), "blau"),
+    ]
+    side = [
+        DetectionResult(0, "LEGO 2x2", 0.96, (12, 12, 52, 52), "rot"),
+        DetectionResult(1, "LEGO 4x2", 0.93, (62, 12, 142, 52), "blau"),
+    ]
+
+    result = evaluate_assembly_pair(inventory, top, side)
+
+    assert result["expected_total"] == 3
+    assert result["actual_total"] == 2
+    assert result["exact_bom_match"] is False
+    assert result["errors"][0]["expected"] == 2
+    assert result["errors"][0]["found"] == 1
 
 
 def test_generate_bom_aggregates_geometry_and_color_correctly() -> None:
