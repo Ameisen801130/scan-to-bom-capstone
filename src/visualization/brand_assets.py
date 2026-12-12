@@ -11,7 +11,7 @@ from typing import Optional, Tuple
 
 import cv2
 
-ASSETS_DIR = Path("/home/phwt/Desktop/STB/assets")
+ASSETS_DIR = Path(__file__).resolve().parents[2] / "assets"
 BRAND_LOGO_PATH = ASSETS_DIR / "brand_logo.png"
 
 

@@ -19,7 +19,8 @@ import yaml
 
 logger = logging.getLogger(__name__)
 
-DEFAULT_CONFIG_PATH = Path("/home/phwt/Desktop/STB/configs/config.yaml")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG_PATH = PROJECT_ROOT / "configs" / "config.yaml"
 
 
 def load_config(config_path: Optional[Path] = None) -> Dict[str, Any]:
@@ -41,6 +42,10 @@ def load_config(config_path: Optional[Path] = None) -> Dict[str, Any]:
 
     with target_path.open("r", encoding="utf-8") as handle:
         config: Dict[str, Any] = yaml.safe_load(handle)
+    proj = config.setdefault("project", {})
+    cfg_root = Path(str(proj.get("root_dir", "")))
+    if not proj.get("root_dir") or not cfg_root.exists():
+        proj["root_dir"] = str(PROJECT_ROOT)
     return config
 
 

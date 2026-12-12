@@ -18,10 +18,15 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import threading
 import time
 from typing import Any, Dict, List, Optional
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
 
 import cv2
 import matplotlib
@@ -82,7 +87,7 @@ from src.visualization.brand_assets import get_brand_logo_path
 from src.visualization.exploded_view import render_bw_exploded_view
 from src.visualization.pdf_export import export_bom_to_pdf
 
-_STB_ICON_PATH = Path("/home/phwt/Desktop/STB/assets/stb_app_icon.png")
+_STB_ICON_PATH = PROJECT_ROOT / "assets" / "stb_app_icon.png"
 
 st.set_page_config(
     page_title="Scan-to-BOM",
