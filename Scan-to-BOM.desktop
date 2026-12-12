@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Scan-to-BOM
+Comment=Scan-to-BOM Live-UI starten und im Browser öffnen
+Exec=/home/phwt/Desktop/STB/launch_stb_ui.sh
+Path=/home/phwt/Desktop/STB
+Icon=/home/phwt/Desktop/STB/assets/stb_app_icon.png
+Terminal=false
+Categories=Utility;Development;
+StartupNotify=true

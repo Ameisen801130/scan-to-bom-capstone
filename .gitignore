@@ -18,6 +18,8 @@ build/
 data/raw/*.jpg
 data/raw/*.png
 data/processed/
+data/processed_pilot/
+data/processed_final/
 data/drift_scenarios/*.jpg
 data/drift_scenarios/*.png
 models/baseline/*.pkl
@@ -58,6 +60,8 @@ data/raw/
 data/raw_side/
 data/raw_assemblies/
 data/processed/
+data/processed_pilot/
+data/processed_final/
 data/drift_scenarios/
 data/drift_side/
 models/*.pt
