@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+import cv2
 import numpy as np
 
 from src.data.camera import DEFAULT_CONFIG_PATH, compute_frame_stats, load_config
@@ -25,19 +26,30 @@ def get_default_log_path() -> Path:
 
 
 def log_prediction_event(
-    bgr_image: np.ndarray,
+    bgr_image: Optional[np.ndarray],
     detections: List[DetectionResult],
     bom_data: Dict[str, Any],
     model_name: str,
     inference_time_ms: float,
     source: str = "api",
     log_path: Optional[Path] = None,
+    model_stage: Optional[str] = None,
+    ampel: Optional[str] = None,
+    disagreement: Optional[bool] = None,
+    diff_side_minus_top: Optional[int] = None,
+    camera_missing: bool = False,
+    cameras: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Berechnet Bild- & Vorhersage-Kennzahlen und hängt einen JSONL-Eintrag an."""
     target_path = Path(log_path) if log_path is not None else get_default_log_path()
     target_path.parent.mkdir(parents=True, exist_ok=True)
 
-    img_stats = compute_frame_stats(bgr_image)
+    img_stats: Dict[str, float] = {}
+    if bgr_image is not None and bgr_image.size > 0:
+        img_stats = compute_frame_stats(bgr_image)
+        hsv = cv2.cvtColor(bgr_image, cv2.COLOR_BGR2HSV)
+        img_stats["saturation"] = round(float(np.mean(hsv[:, :, 1])), 2)
+
     confidences = [float(d.confidence) for d in detections]
     mean_conf = round(float(np.mean(confidences)), 4) if confidences else 0.0
     min_conf = round(float(np.min(confidences)), 4) if confidences else 0.0
@@ -54,6 +66,18 @@ def log_prediction_event(
         "mean_confidence": mean_conf,
         "min_confidence": min_conf,
     }
+    if model_stage is not None:
+        event["model_stage"] = model_stage
+    if ampel is not None:
+        event["ampel"] = ampel
+    if disagreement is not None:
+        event["disagreement"] = bool(disagreement)
+    if diff_side_minus_top is not None:
+        event["diff_side_minus_top"] = int(diff_side_minus_top)
+    if camera_missing:
+        event["camera_missing"] = True
+    if cameras is not None:
+        event["cameras"] = cameras
 
     with target_path.open("a", encoding="utf-8") as f:
         f.write(json.dumps(event, ensure_ascii=False) + "\n")
