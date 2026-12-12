@@ -20,15 +20,18 @@ Im Projektverzeichnis ausführen:
 # 1. Abhängigkeiten in virtueller Umgebung installieren
 python3 -m venv .venv --system-site-packages && .venv/bin/pip install -r requirements.txt
 
-# 2. Produktive Streamlit-Web-UI starten (http://localhost:8501)
-.venv/bin/streamlit run src/ui/app.py --server.address 0.0.0.0 --server.port 8501
+# 2. Trainierte Modelle & Daten herunterladen (GitHub Release, ~76 MB)
+bash scripts/download_artifacts.sh
 
-# 3. FastAPI REST-Service starten (http://localhost:8000/docs)
-.venv/bin/uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+# 3. Produktive Streamlit-Web-UI starten (http://localhost:8501)
+.venv/bin/streamlit run src/ui/app.py --server.address 0.0.0.0 --server.port 8501
 ```
 
-**Automatisierte Tests & Container:**
+**FastAPI REST-Service, Tests & Container:**
 ```bash
+# FastAPI REST-Service starten (Swagger-UI: http://localhost:8000/docs)
+.venv/bin/uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+
 # Vollständige Test-Suite (47 Pytest-Tests)
 .venv/bin/pytest -v
 
@@ -95,7 +98,9 @@ STB/
 │   ├── monitoring_reference.json    # Referenz-Verteilungen für das 3-Ebenen-Monitoring
 │   ├── model_card.md                # Model Card inkl. EU AI Act Bewertung
 │   └── business_case.md             # Make-or-Buy, TCO & ROI-Analyse
-├── scripts/run_final_training.sh    # Sequenzielles Trainingsskript (Top & Side, Early Stopping)
+├── scripts/
+│   ├── download_artifacts.sh        # Lädt Modelle & Daten aus dem GitHub-Release herunter
+│   └── run_final_training.sh        # Sequenzielles Trainingsskript (Top & Side, Early Stopping)
 ├── src/
 │   ├── api/main.py                  # FastAPI REST-Service (/health, /predict, /predict/pdf)
 │   ├── bom/                         # Stücklisten-Generator & 2-Kamera-Fusion inkl. Ampel-Logik
