@@ -1,0 +1,53 @@
+schema: '2.0'
+stages:
+  validate_data:
+    cmd: /home/phwt/Desktop/STB/.venv/bin/python -m src.data.validate
+    deps:
+    - path: configs/config.yaml
+      hash: md5
+      md5: 2d5b6bb5499b0ad77eb6d797f68c81b7
+      size: 3093
+    - path: data/raw
+      hash: md5
+      md5: 35cceb7e6086473775f2ba059467d07f.dir
+      size: 12944073
+      nfiles: 255
+    - path: src/data/validate.py
+      hash: md5
+      md5: 7915ead7958d938432bfff94a9030a5a
+      size: 6375
+    outs:
+    - path: reports/data_quality_report.json
+      hash: md5
+      md5: 6a21d3378dbb02c2016d2530d085b901
+      size: 779
+  split_data:
+    cmd: /home/phwt/Desktop/STB/.venv/bin/python -m src.data.split
+    deps:
+    - path: configs/config.yaml
+      hash: md5
+      md5: 2d5b6bb5499b0ad77eb6d797f68c81b7
+      size: 3093
+    - path: data/raw
+      hash: md5
+      md5: 35cceb7e6086473775f2ba059467d07f.dir
+      size: 12944073
+      nfiles: 255
+    - path: reports/data_quality_report.json
+      hash: md5
+      md5: 6a21d3378dbb02c2016d2530d085b901
+      size: 779
+    - path: src/data/split.py
+      hash: md5
+      md5: 673908f5233625a2172dde904ed07e0a
+      size: 8119
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 16c89fa42b0f6172be697e53d84aeea5.dir
+      size: 16380594
+      nfiles: 541
+    - path: reports/split_manifest.json
+      hash: md5
+      md5: ed0fbe15a291ec26d2f7561542767c70
+      size: 3571

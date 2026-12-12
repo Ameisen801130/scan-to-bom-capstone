@@ -1,0 +1,6 @@
+outs:
+- md5: 6bcede37dd47c4220214e4e4aca6566e.dir
+  size: 33209542
+  nfiles: 990
+  hash: md5
+  path: raw_assemblies
