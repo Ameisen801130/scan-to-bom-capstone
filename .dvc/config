@@ -1,0 +1,4 @@
+[core]
+    no_scm = False
+    site_cache_dir = /home/phwt/Desktop/STB/.dvc/tmp/site_cache
+

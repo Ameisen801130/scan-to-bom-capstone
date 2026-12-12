@@ -8,6 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Tuple
 
+import cv2
 import numpy as np
 
 from src.data.auto_labeler import CLASS_ID_TO_NAME, BrickCandidate, save_labeled_sample
@@ -24,22 +25,29 @@ COLOR_NAMES = {
     "grau",
     "schwarz",
 }
+MAX_ASSEMBLY_BRICKS = 12
+MIN_ASSEMBLY_BRICKS = 1
 
 
 def _validate_inventory(inventory: Any) -> Dict[str, Dict[str, Any]]:
-    if not isinstance(inventory, list) or len(inventory) != 3:
-        raise ValueError("Die erste Pilot-Runde benötigt genau drei Bausteine.")
+    if (
+        not isinstance(inventory, list)
+        or len(inventory) < MIN_ASSEMBLY_BRICKS
+        or len(inventory) > MAX_ASSEMBLY_BRICKS
+    ):
+        raise ValueError(
+            f"Eine Baugruppe benötigt {MIN_ASSEMBLY_BRICKS} bis {MAX_ASSEMBLY_BRICKS} Bausteine."
+        )
 
     by_id: Dict[str, Dict[str, Any]] = {}
-    class_ids = []
     for item in inventory:
         if not isinstance(item, dict):
             raise ValueError("Ungültiger Baustein in der Stückliste.")
         brick_id = item.get("brick_id")
         class_id = item.get("class_id")
         color_name = item.get("color_name")
-        if not isinstance(brick_id, str) or not re.fullmatch(r"B[1-3]", brick_id):
-            raise ValueError("Baustein-IDs müssen B1, B2 und B3 sein.")
+        if not isinstance(brick_id, str) or not re.fullmatch(r"B(?:[1-9]|1[0-2])", brick_id):
+            raise ValueError(f"Baustein-IDs müssen zwischen B1 und B{MAX_ASSEMBLY_BRICKS} liegen.")
         if brick_id in by_id:
             raise ValueError(f"Baustein-ID {brick_id} ist doppelt.")
         if (
@@ -57,10 +65,6 @@ def _validate_inventory(inventory: Any) -> Dict[str, Dict[str, Any]]:
             "color_name": color_name,
         }
         by_id[brick_id] = normalized
-        class_ids.append(int(class_id))
-
-    if set(by_id) != {"B1", "B2", "B3"} or sorted(class_ids) != [0, 1, 2]:
-        raise ValueError("Die Stückliste braucht je einen Stein der drei Pilotklassen.")
     return by_id
 
 
@@ -184,6 +188,57 @@ def count_assembly_scenes(dataset_dir: Path) -> int:
     )
 
 
+def list_assembly_scenes(dataset_dir: Path) -> List[str]:
+    dataset_dir = Path(dataset_dir)
+    if not dataset_dir.is_dir():
+        return []
+    return sorted(
+        scene_dir.name
+        for scene_dir in dataset_dir.iterdir()
+        if scene_dir.is_dir()
+        and re.fullmatch(r"s\d{8}_\d{6}_\d{3}", scene_dir.name)
+        and (scene_dir / "scene.json").is_file()
+    )
+
+
+def load_assembly_pair(
+    dataset_dir: Path, scene_id: str
+) -> Tuple[Dict[str, np.ndarray], Dict[str, Any]]:
+    if not isinstance(scene_id, str) or not re.fullmatch(
+        r"s\d{8}_\d{6}_\d{3}", scene_id
+    ):
+        raise ValueError("Ungültige Szenen-ID.")
+
+    scene_dir = Path(dataset_dir) / scene_id
+    manifest_path = scene_dir / "scene.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Gespeicherte Szene nicht gefunden: {scene_id}")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest, dict):
+        raise ValueError("Ungültiges Szenenmanifest.")
+    if manifest.get("scene_id") != scene_id:
+        raise ValueError("Szenen-ID im Manifest stimmt nicht mit dem Ordner überein.")
+
+    frames: Dict[str, np.ndarray] = {}
+    views = manifest.get("views")
+    if not isinstance(views, dict) or set(views) != set(VIEWS):
+        raise ValueError("Manifest benötigt Drauf- und Seitenansicht.")
+    for view_name in VIEWS:
+        if not isinstance(views[view_name], dict):
+            raise ValueError(f"Ungültige Metadaten für Ansicht {view_name}.")
+        image_name = views[view_name].get("image")
+        if not isinstance(image_name, str) or Path(image_name).name != image_name:
+            raise ValueError(f"Ungültiger Bildpfad für Ansicht {view_name}.")
+        image_path = scene_dir / image_name
+        if not image_path.is_file():
+            raise FileNotFoundError(f"Bilddatei fehlt: {image_name}")
+        frame = cv2.imread(str(image_path))
+        if frame is None or frame.size == 0:
+            raise ValueError(f"Bilddatei kann nicht gelesen werden: {image_name}")
+        frames[view_name] = frame
+    return frames, manifest
+
+
 def save_assembly_pair(
     dataset_dir: Path,
     scene_id: str,
@@ -271,5 +326,105 @@ def save_assembly_pair(
     return {
         "scene_id": scene_id,
         "scene_dir": str(final_dir),
+        "scene_count": count_assembly_scenes(dataset_dir),
+    }
+
+
+def update_assembly_pair(
+    dataset_dir: Path,
+    scene_id: str,
+    inventory: Any,
+    views: Any,
+) -> Dict[str, Any]:
+    """Validiert geänderte Labels und tauscht eine gespeicherte Szene atomar aus."""
+    frames, scene_metadata = load_assembly_pair(dataset_dir, scene_id)
+    if not isinstance(views, dict) or set(views) != set(VIEWS):
+        raise ValueError("Labels für Drauf- und Seitenansicht werden benötigt.")
+
+    brick_by_id = _validate_inventory(inventory)
+    validated_views: Dict[
+        str, Tuple[List[BrickCandidate], Dict[str, str], List[Dict[str, Any]]]
+    ] = {}
+    for view_name in VIEWS:
+        validated_views[view_name] = _validate_view(
+            view_name, views[view_name], frames[view_name], brick_by_id
+        )
+
+    dataset_dir = Path(dataset_dir)
+    scene_dir = dataset_dir / scene_id
+    staging_root = dataset_dir / ".staging"
+    staging_root.mkdir(exist_ok=True)
+    staging_dir = Path(tempfile.mkdtemp(prefix=f"{scene_id}-review-", dir=staging_root))
+    backup_root = Path(tempfile.mkdtemp(prefix=f"{scene_id}-backup-", dir=staging_root))
+    backup_dir = backup_root / "scene"
+
+    try:
+        staging_dir.rmdir()
+        shutil.copytree(scene_dir, staging_dir)
+        view_manifest: Dict[str, Dict[str, Any]] = {}
+        for view_name in VIEWS:
+            candidates, visibility, labeled_bricks = validated_views[view_name]
+            old_view = scene_metadata["views"][view_name]
+            image_name = old_view["image"]
+            original_image = scene_dir / image_name
+            image_path, _, metadata_path = save_labeled_sample(
+                bgr_image=frames[view_name],
+                candidates=candidates,
+                output_dir=staging_dir,
+                scene_id=scene_id,
+                capture_mode=f"assembly_{view_name}",
+                lighting_condition="standard_ringlight",
+                camera_view=view_name,
+            )
+            shutil.copy2(original_image, staging_dir / image_path.name)
+
+            old_metadata_path = scene_dir / Path(image_name).with_suffix(".json").name
+            old_image_metadata = json.loads(
+                old_metadata_path.read_text(encoding="utf-8")
+            )
+            image_metadata = {
+                **old_image_metadata,
+                **json.loads(metadata_path.read_text(encoding="utf-8")),
+            }
+            image_metadata["image_stats"] = old_image_metadata.get("image_stats", {})
+            image_metadata["bricks"] = labeled_bricks
+            image_metadata["visibility"] = visibility
+            metadata_path.write_text(
+                json.dumps(image_metadata, indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            view_manifest[view_name] = {
+                **old_view,
+                "image": image_path.name,
+                "label": image_path.with_suffix(".txt").name,
+                "visibility": visibility,
+                "bricks": labeled_bricks,
+            }
+
+        updated_manifest = {
+            **scene_metadata,
+            "inventory": list(brick_by_id.values()),
+            "views": view_manifest,
+        }
+        (staging_dir / "scene.json").write_text(
+            json.dumps(updated_manifest, indent=2, ensure_ascii=False),
+            encoding="utf-8",
+        )
+
+        scene_dir.rename(backup_dir)
+        try:
+            staging_dir.rename(scene_dir)
+        except OSError:
+            backup_dir.rename(scene_dir)
+            raise
+        shutil.rmtree(backup_root)
+    finally:
+        if staging_dir.exists():
+            shutil.rmtree(staging_dir)
+        if backup_root.exists() and not backup_dir.exists():
+            shutil.rmtree(backup_root)
+
+    return {
+        "scene_id": scene_id,
         "scene_count": count_assembly_scenes(dataset_dir),
     }

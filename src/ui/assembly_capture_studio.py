@@ -87,6 +87,7 @@ def _studio_html() -> str:
   .inventory { display: grid; gap: 7px; margin: 12px 0; }
   .inventory-row { justify-content: space-between; padding: 8px; border-radius: 8px; background: #1b1f29; }
   .inventory-name { min-width: 125px; font-weight: 700; }
+  .inventory-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .visibility-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; margin: 7px 0; }
   .box-list { display: grid; gap: 6px; margin-top: 10px; }
   .box-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px; background: #1b1f29; border-radius: 8px; }
@@ -103,20 +104,20 @@ def _studio_html() -> str:
 <div class="page">
   <section class="panel topbar">
     <div>
-      <h1>Ein Aufbau · drei Bausteine · zwei unabhängige Ansichten</h1>
-      <div class="muted">Erste Runde: je ein LEGO 2×2, 4×2 und 6×1, verbunden und ohne Stapelung.</div>
+      <h1>Eine Baugruppe · mehrere Bausteine · zwei unabhängige Ansichten</h1>
+      <div class="muted">Freie Baugruppen mit 1–12 LEGO-Steinen; gleiche Steintypen dürfen mehrfach vorkommen.</div>
     </div>
-    <div class="counter">Gespeicherte Aufbauten: <span id="scene_count">0</span> / 30</div>
+    <div class="counter">Gespeicherte Aufbauten: <span id="scene_count">0</span> / 80</div>
   </section>
 
   <section class="panel">
     <b>So geht's</b>
     <ol class="steps muted">
-      <li>Baue einen einfachen, einlagigen Aufbau mit je einem Stein der drei Typen. Stelle die Farben unten passend ein.</li>
+      <li>Baue eine freie Baugruppe mit 1–12 Steinen. Zwei Höhenebenen sind empfohlen, aber keine Pflicht. Gleiche Typen dürfen mehrfach vorkommen; verwende keine Grundplatte.</li>
       <li>Lass den Aufbau liegen und klicke „Beide Ansichten aufnehmen“.</li>
-      <li>Prüfe Drauf- und Seitenansicht getrennt. Zeichne für jeden Stein, den du im Bild sehen kannst, eine eigene Box – auch wenn ein Modell ihn übersehen würde.</li>
+      <li>Füge im Editor zuerst zusätzliche Steine hinzu und wähle ihre Farben. Danach werden Boxen je Ansicht vorgeschlagen. Prüfe sie sorgfältig; gleiche Steine können bei Drauf- und Seitenansicht unterschiedlich zugeordnet sein.</li>
       <li>Ist ein Stein in einer Ansicht verdeckt, markiere ihn dort als „Verdeckt“ und zeichne keine Box. In der anderen Ansicht beschriftest du ihn normal.</li>
-      <li>Speichere erst, wenn alle drei Teile in beiden Ansichten als sichtbar, teilweise sichtbar oder verdeckt markiert sind.</li>
+      <li>Speichere erst, wenn jeder Stein in beiden Ansichten als sichtbar, teilweise sichtbar oder verdeckt markiert ist.</li>
     </ol>
   </section>
 
@@ -128,6 +129,13 @@ def _studio_html() -> str:
     <div class="toolbar" style="margin-top:12px">
       <button id="capture_btn" class="primary">1. Beide Ansichten aufnehmen</button>
       <span class="muted">Die aktuellen Bilder werden als gemeinsames Szenenpaar aufgenommen.</span>
+    </div>
+    <div class="toolbar" style="margin-top:10px">
+      <select id="review_scene_select" aria-label="Gespeicherte Szene auswählen">
+        <option value="">Gespeicherte Szenen werden geladen...</option>
+      </select>
+      <button id="load_review_btn">Gespeicherte Szene korrigieren</button>
+      <span class="muted">Korrekturen ersetzen nur Labels und Metadaten; die Originalbilder bleiben erhalten.</span>
     </div>
     <div id="toast" class="toast" style="margin-top:10px"></div>
   </section>
@@ -154,6 +162,15 @@ def _studio_html() -> str:
       <div>
         <b>Stückliste dieses Aufbaus</b>
         <div id="inventory" class="inventory"></div>
+        <div id="add_brick_controls" class="inventory-controls">
+          <select id="add_brick_class" aria-label="Steintyp hinzufügen">
+            <option value="0">LEGO 2×2 hinzufügen</option>
+            <option value="1">LEGO 4×2 hinzufügen</option>
+            <option value="2">LEGO 6×1 hinzufügen</option>
+          </select>
+          <button id="add_brick_btn" class="primary">+ Stein</button>
+          <span class="muted">1–12 Teile; frei kombinierbar.</span>
+        </div>
         <b>Sichtbarkeit in dieser Ansicht</b>
         <div id="visibility"></div>
         <div class="toolbar" style="margin-top:12px">
@@ -163,6 +180,7 @@ def _studio_html() -> str:
         </div>
         <div id="box_list" class="box-list"></div>
         <button id="save_btn" class="save">3. Paar speichern</button>
+        <button id="cancel_edit_btn" class="danger" style="width:100%;margin-top:8px">Bearbeitung abbrechen</button>
       </div>
     </div>
   </section>
@@ -178,12 +196,15 @@ const HUB_BASE = "http://" + host + ":" + HUB_PORT;
 const CLASS_NAMES = {0: "LEGO 2×2", 1: "LEGO 4×2", 2: "LEGO 6×1"};
 const CLASS_COLORS = {0: "#f97316", 1: "#22c55e", 2: "#ef4444"};
 const COLORS = ["rot", "gelb", "blau", "gruen", "orange", "weiss", "grau", "schwarz"];
-const inventory = [
+const MAX_BRICKS = 12;
+const DEFAULT_INVENTORY = [
   {brick_id: "B1", class_id: 0, color_name: "rot"},
   {brick_id: "B2", class_id: 1, color_name: "gelb"},
   {brick_id: "B3", class_id: 2, color_name: "blau"}
 ];
+let inventory = DEFAULT_INVENTORY.map((brick) => ({...brick}));
 let pair = null;
+let reviewMode = false;
 let currentView = "top_down";
 let boxesByView = {top_down: [], side: []};
 let visibilityByView = {top_down: {}, side: {}};
@@ -214,6 +235,20 @@ async function refreshStatus() {
   document.getElementById("scene_count").textContent = data.scene_count;
 }
 
+async function refreshSceneList(selectedScene = "") {
+  const response = await fetch(HUB_BASE + "/studio/assembly_scenes");
+  const data = await response.json();
+  if (!response.ok || !data.ok) throw new Error(data.error || "Szenenliste konnte nicht geladen werden.");
+  const selector = document.getElementById("review_scene_select");
+  selector.innerHTML = data.scenes.length
+    ? data.scenes.map((sceneId) =>
+        `<option value="${sceneId}" ${sceneId === selectedScene ? "selected" : ""}>${sceneId}</option>`
+      ).join("")
+    : `<option value="">Noch keine gespeicherten Szenen</option>`;
+  selector.disabled = data.scenes.length === 0;
+  document.getElementById("load_review_btn").disabled = data.scenes.length === 0;
+}
+
 function defaultVisibility() {
   return Object.fromEntries(inventory.map((brick) => [brick.brick_id, "visible"]));
 }
@@ -225,15 +260,25 @@ function renderInventory() {
       <select class="color_select" data-brick-id="${brick.brick_id}" aria-label="Farbe ${brick.brick_id}">
         ${COLORS.map((color) => `<option value="${color}" ${color === brick.color_name ? "selected" : ""}>${color}</option>`).join("")}
       </select>
+      <button class="danger remove_brick_btn" data-brick-id="${brick.brick_id}"
+        ${(reviewMode || inventory.length <= 1) ? "disabled" : ""}>Entfernen</button>
     </div>
   `).join("");
+  document.getElementById("add_brick_controls").style.display = reviewMode ? "none" : "flex";
+  document.getElementById("add_brick_btn").disabled = reviewMode || inventory.length >= MAX_BRICKS;
   document.querySelectorAll(".color_select").forEach((select) => {
     select.addEventListener("change", (event) => {
       const brick = inventory.find((item) => item.brick_id === event.target.dataset.brickId);
       brick.color_name = event.target.value;
+      if (!reviewMode && !hasManualBoxes()) {
+        rebuildSuggestions();
+      }
       renderCanvas();
       renderBoxList();
     });
+  });
+  document.querySelectorAll(".remove_brick_btn").forEach((button) => {
+    button.addEventListener("click", () => removeBrick(button.dataset.brickId));
   });
 }
 
@@ -283,7 +328,7 @@ function renderBoxList() {
     ? boxes.map((box, index) => {
         const brick = inventory.find((item) => item.brick_id === box.brick_id);
         return `<div class="box-item">
-          <span>${box.brick_id} · ${CLASS_NAMES[brick.class_id]} (${brick.color_name})</span>
+          <span>${box.brick_id} · ${CLASS_NAMES[brick.class_id]} (${brick.color_name})${box.suggested ? " · Vorschlag prüfen" : ""}</span>
           <button class="danger" data-delete-index="${index}">Löschen</button>
         </div>`;
       }).join("")
@@ -309,7 +354,9 @@ function renderCanvas() {
     const brick = inventory.find((item) => item.brick_id === box.brick_id);
     ctx.lineWidth = 5;
     ctx.strokeStyle = CLASS_COLORS[brick.class_id];
+    ctx.setLineDash(box.suggested ? [10, 6] : []);
     ctx.strokeRect(box.x1, box.y1, box.x2 - box.x1, box.y2 - box.y1);
+    ctx.setLineDash([]);
     const label = `${box.brick_id} · ${CLASS_NAMES[brick.class_id]} (${brick.color_name})`;
     ctx.font = "bold 22px sans-serif";
     const labelWidth = ctx.measureText(label).width + 16;
@@ -337,6 +384,24 @@ function renderEditorControls() {
   renderCanvas();
 }
 
+function resetEditorState() {
+  drawMode = false;
+  drawing = false;
+  drawStart = null;
+  previewBox = null;
+  selectedBrickId = inventory.length ? inventory[0].brick_id : "";
+  document.getElementById("draw_btn").classList.remove("active");
+  document.getElementById("draw_btn").textContent = "Box zeichnen: AUS";
+  canvas.style.cursor = "default";
+  document.getElementById("editor").style.display = "block";
+  document.getElementById("view_select").value = "top_down";
+  document.getElementById("save_btn").textContent = reviewMode
+    ? "Korrekturen an dieser Szene speichern"
+    : "3. Paar speichern";
+  activeImage = null;
+  loadView("top_down");
+}
+
 function loadView(view) {
   currentView = view;
   const viewData = pair.views[view];
@@ -356,6 +421,149 @@ function loadView(view) {
   image.src = "data:image/jpeg;base64," + viewData.image_b64;
 }
 
+function getSuggestedBoxes(viewData) {
+  const boxes = [];
+  const warnings = [];
+  const classIds = [...new Set(inventory.map((brick) => brick.class_id))].sort();
+  for (const classId of classIds) {
+    const bricks = inventory
+      .filter((brick) => brick.class_id === classId)
+      .sort((a, b) => Number(a.brick_id.slice(1)) - Number(b.brick_id.slice(1)));
+    const candidates = (viewData.bricks || [])
+      .filter((candidate) => Number(candidate.class_id) === classId)
+      .sort((a, b) => a.y1 - b.y1 || a.x1 - b.x1);
+    const availableBricks = bricks.slice();
+    const availableCandidates = candidates.slice();
+    const colors = [...new Set([
+      ...bricks.map((brick) => brick.color_name),
+      ...candidates.map((candidate) => candidate.color_name)
+    ])];
+
+    for (const color of colors) {
+      const colorBricks = availableBricks.filter((brick) => brick.color_name === color);
+      const colorCandidates = availableCandidates.filter((candidate) => candidate.color_name === color);
+      const matches = Math.min(colorBricks.length, colorCandidates.length);
+      for (let index = 0; index < matches; index += 1) {
+        const brick = colorBricks[index];
+        const candidate = colorCandidates[index];
+        boxes.push({
+          brick_id: brick.brick_id,
+          x1: candidate.x1,
+          y1: candidate.y1,
+          x2: candidate.x2,
+          y2: candidate.y2,
+          suggested: true
+        });
+        availableBricks.splice(availableBricks.indexOf(brick), 1);
+        availableCandidates.splice(availableCandidates.indexOf(candidate), 1);
+      }
+      if (colorBricks.length > 1 && colorCandidates.length > 1) {
+        warnings.push(`${CLASS_NAMES[classId]} (${color}): Zuordnung gleicher Steine prüfen`);
+      }
+    }
+
+    const fallbackMatches = Math.min(availableBricks.length, availableCandidates.length);
+    for (let index = 0; index < fallbackMatches; index += 1) {
+      const brick = availableBricks[index];
+      const candidate = availableCandidates[index];
+      boxes.push({
+        brick_id: brick.brick_id,
+        x1: candidate.x1,
+        y1: candidate.y1,
+        x2: candidate.x2,
+        y2: candidate.y2,
+        suggested: true
+      });
+    }
+    if (candidates.length < bricks.length) {
+      warnings.push(`${CLASS_NAMES[classId]}: ${bricks.length - candidates.length} Box(en) fehlen; Sichtbarkeit prüfen`);
+    } else if (candidates.length > bricks.length) {
+      warnings.push(`${CLASS_NAMES[classId]}: ${candidates.length - bricks.length} zusätzlicher Vorschlag ungeklärt`);
+    }
+  }
+  return {boxes, warnings};
+}
+
+function hasManualBoxes() {
+  return ["top_down", "side"].some((view) =>
+    boxesByView[view].some((box) => !box.suggested)
+  );
+}
+
+function rebuildSuggestions() {
+  const suggestions = {
+    top_down: getSuggestedBoxes(pair.views.top_down),
+    side: getSuggestedBoxes(pair.views.side)
+  };
+  boxesByView = {
+    top_down: suggestions.top_down.boxes,
+    side: suggestions.side.boxes
+  };
+  return suggestions;
+}
+
+function nextBrickId() {
+  for (let number = 1; number <= MAX_BRICKS; number += 1) {
+    const brickId = `B${number}`;
+    if (!inventory.some((brick) => brick.brick_id === brickId)) return brickId;
+  }
+  return "";
+}
+
+function addBrick() {
+  if (!pair || reviewMode) return;
+  if (inventory.length >= MAX_BRICKS) {
+    showToast(`Maximal ${MAX_BRICKS} Steine pro Baugruppe.`, true);
+    return;
+  }
+  if (hasManualBoxes()) {
+    showToast("Zusätzliche Steine bitte vor dem manuellen Ändern der Boxen hinzufügen.", true);
+    return;
+  }
+  const classId = Number(document.getElementById("add_brick_class").value);
+  const brickId = nextBrickId();
+  if (!brickId) {
+    showToast("Es ist keine freie Baustein-ID mehr verfügbar.", true);
+    return;
+  }
+  const sameClass = inventory.find((brick) => brick.class_id === classId);
+  inventory.push({
+    brick_id: brickId,
+    class_id: classId,
+    color_name: sameClass ? sameClass.color_name : COLORS[classId]
+  });
+  for (const view of ["top_down", "side"]) {
+    visibilityByView[view][brickId] = "visible";
+  }
+  const suggestions = rebuildSuggestions();
+  renderEditorControls();
+  const warnings = [...new Set([
+    ...suggestions.top_down.warnings,
+    ...suggestions.side.warnings
+  ])];
+  showToast(`${brickId} hinzugefügt; Boxvorschläge aktualisiert.${warnings.length ? ` ${warnings.join(". ")}.` : ""}`);
+}
+
+function removeBrick(brickId) {
+  if (!pair || reviewMode || hasManualBoxes()) {
+    showToast("Steine bitte vor dem manuellen Ändern der Boxen anpassen.", true);
+    return;
+  }
+  const brick = inventory.find((item) => item.brick_id === brickId);
+  if (!brick || inventory.length <= 1) return;
+  inventory = inventory.filter((item) => item.brick_id !== brickId);
+  for (const view of ["top_down", "side"]) {
+    delete visibilityByView[view][brickId];
+  }
+  const suggestions = rebuildSuggestions();
+  renderEditorControls();
+  const warnings = [...new Set([
+    ...suggestions.top_down.warnings,
+    ...suggestions.side.warnings
+  ])];
+  showToast(`${brickId} entfernt; Boxvorschläge aktualisiert.${warnings.length ? ` ${warnings.join(". ")}.` : ""}`);
+}
+
 async function capturePair() {
   const button = document.getElementById("capture_btn");
   button.disabled = true;
@@ -364,25 +572,67 @@ async function capturePair() {
     const response = await fetch(HUB_BASE + "/studio/snap_pair", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({forced_class_id: -1})
+      body: JSON.stringify({})
     });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || "Aufnahme fehlgeschlagen.");
     pair = data;
-    boxesByView = {top_down: [], side: []};
+    reviewMode = false;
+    inventory = DEFAULT_INVENTORY.map((brick) => ({...brick}));
     visibilityByView = {top_down: defaultVisibility(), side: defaultVisibility()};
-    drawMode = false;
-    document.getElementById("draw_btn").classList.remove("active");
-    document.getElementById("draw_btn").textContent = "Box zeichnen: AUS";
-    activeImage = null;
-    document.getElementById("editor").style.display = "block";
-    document.getElementById("view_select").value = "top_down";
-    loadView("top_down");
-    showToast("Paar aufgenommen. Beschrifte jetzt jede Ansicht getrennt.");
+    const suggestions = rebuildSuggestions();
+    resetEditorState();
+    const unresolved = [...new Set([
+      ...suggestions.top_down.warnings,
+      ...suggestions.side.warnings
+    ])];
+    const warning = unresolved.length
+      ? ` Bitte prüfen: ${unresolved.join("; ")}.`
+      : "";
+    showToast(
+      `Vorschläge geladen: Draufsicht ${boxesByView.top_down.length}/${inventory.length}, Seitenansicht ${boxesByView.side.length}/${inventory.length}. Bitte beide Ansichten prüfen.${warning}`
+    );
   } catch (error) {
     showToast(error.message, true);
   } finally {
     button.disabled = Boolean(pair);
+  }
+}
+
+async function loadReviewScene() {
+  const selector = document.getElementById("review_scene_select");
+  const sceneId = selector.value;
+  if (!sceneId) return;
+  if (pair && !window.confirm("Ungespeicherte Änderungen verwerfen und eine andere Szene laden?")) return;
+
+  const button = document.getElementById("load_review_btn");
+  button.disabled = true;
+  try {
+    const response = await fetch(
+      HUB_BASE + "/studio/assembly_scene?scene_id=" + encodeURIComponent(sceneId)
+    );
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || "Szene konnte nicht geladen werden.");
+    pair = data;
+    reviewMode = true;
+    inventory = data.inventory.map((brick) => ({...brick}));
+    boxesByView = Object.fromEntries(
+      ["top_down", "side"].map((view) => [
+        view,
+        data.views[view].bricks.map((box) => ({...box}))
+      ])
+    );
+    visibilityByView = {
+      top_down: {...data.views.top_down.visibility},
+      side: {...data.views.side.visibility}
+    };
+    document.getElementById("capture_btn").disabled = true;
+    resetEditorState();
+    showToast(`Szene ${sceneId} geladen. Prüfe beide Ansichten; Speichern ersetzt nur Labels und Metadaten.`);
+  } catch (error) {
+    showToast(error.message, true);
+  } finally {
+    button.disabled = false;
   }
 }
 
@@ -483,6 +733,10 @@ async function savePair() {
     return;
   }
   const button = document.getElementById("save_btn");
+  const savingReview = reviewMode;
+  if (savingReview && !window.confirm(
+    `Korrekturen für ${pair.scene_id} speichern? Die Originalbilder bleiben unverändert.`
+  )) return;
   button.disabled = true;
   try {
     const payload = {
@@ -493,7 +747,10 @@ async function savePair() {
         side: {visibility: visibilityByView.side, bricks: boxesByView.side}
       }
     };
-    const response = await fetch(HUB_BASE + "/studio/save_assembly_pair", {
+    const endpoint = savingReview
+      ? "/studio/update_assembly_pair"
+      : "/studio/save_assembly_pair";
+    const response = await fetch(HUB_BASE + endpoint, {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify(payload)
@@ -501,12 +758,21 @@ async function savePair() {
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || "Speichern fehlgeschlagen.");
     document.getElementById("scene_count").textContent = data.scene_count;
+    if (savingReview) {
+      await refreshSceneList(pair.scene_id);
+      inventory = DEFAULT_INVENTORY.map((brick) => ({...brick}));
+    }
     pair = null;
+    reviewMode = false;
     activeImage = null;
     document.getElementById("editor").style.display = "none";
     document.getElementById("capture_btn").disabled = false;
-    showToast(`Aufbau gespeichert (${data.scene_count}/30). Die Bilder und Labels liegen getrennt vom Einzelstein-Datensatz.`);
+    document.getElementById("save_btn").textContent = "3. Paar speichern";
+    showToast(savingReview
+      ? `Korrekturen gespeichert (${data.scene_id}). Die Originalbilder sind unverändert.`
+      : `Aufbau gespeichert (${data.scene_count}/80). Die Bilder und Labels liegen getrennt vom Einzelstein-Datensatz.`);
     await refreshStatus();
+    await refreshSceneList(savingReview ? data.scene_id : "");
   } catch (error) {
     showToast(error.message, true);
   } finally {
@@ -514,13 +780,28 @@ async function savePair() {
   }
 }
 
+function cancelEdit() {
+  if (pair && !window.confirm("Bearbeitung ohne Speichern schließen?")) return;
+  pair = null;
+  reviewMode = false;
+  activeImage = null;
+  document.getElementById("editor").style.display = "none";
+  document.getElementById("capture_btn").disabled = false;
+  document.getElementById("save_btn").textContent = "3. Paar speichern";
+  showToast("Bearbeitung verworfen; es wurde keine Szene gespeichert.");
+}
+
 document.getElementById("capture_btn").addEventListener("click", capturePair);
+document.getElementById("add_brick_btn").addEventListener("click", addBrick);
+document.getElementById("load_review_btn").addEventListener("click", loadReviewScene);
 document.getElementById("view_select").addEventListener("change", (event) => loadView(event.target.value));
 document.getElementById("draw_btn").addEventListener("click", toggleDrawMode);
 document.getElementById("delete_btn").addEventListener("click", deleteSelectedBox);
 document.getElementById("box_brick_select").addEventListener("change", (event) => { selectedBrickId = event.target.value; });
 document.getElementById("save_btn").addEventListener("click", savePair);
+document.getElementById("cancel_edit_btn").addEventListener("click", cancelEdit);
 refreshStatus().catch((error) => showToast(error.message, true));
+refreshSceneList().catch((error) => showToast(error.message, true));
 </script>
 </body>
 </html>

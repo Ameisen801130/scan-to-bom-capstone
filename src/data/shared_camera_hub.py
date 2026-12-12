@@ -37,7 +37,13 @@ from src.data.auto_labeler import (
     detect_and_prelabel_bricks,
     save_labeled_sample,
 )
-from src.data.assembly_capture import count_assembly_scenes, save_assembly_pair
+from src.data.assembly_capture import (
+    count_assembly_scenes,
+    list_assembly_scenes,
+    load_assembly_pair,
+    save_assembly_pair,
+    update_assembly_pair,
+)
 from src.data.camera import (
     DEFAULT_CONFIG_PATH,
     CameraConfig,
@@ -370,7 +376,84 @@ class SharedCameraHub:
                             "scene_count": count_assembly_scenes(
                                 parent.assembly_raw_dir
                             ),
-                            "target_scenes": 30,
+                            "target_scenes": 80,
+                        },
+                    )
+                    return
+
+                route = urlparse(self.path)
+                if route.path == "/studio/assembly_scenes":
+                    self._send_json(
+                        200,
+                        {"ok": True, "scenes": list_assembly_scenes(parent.assembly_raw_dir)},
+                    )
+                    return
+
+                if route.path == "/studio/assembly_scene":
+                    query = parse_qs(route.query)
+                    scene_ids = query.get("scene_id", [])
+                    if len(scene_ids) != 1:
+                        self._send_json(
+                            400, {"ok": False, "error": "Eine Szenen-ID wird benötigt."}
+                        )
+                        return
+                    try:
+                        frames, manifest = load_assembly_pair(
+                            parent.assembly_raw_dir, scene_ids[0]
+                        )
+                        views_out: Dict[str, Dict[str, Any]] = {}
+                        for view in ("top_down", "side"):
+                            frame = frames[view]
+                            ret, jpg_buf = cv2.imencode(
+                                ".jpg", frame, [int(cv2.IMWRITE_JPEG_QUALITY), 95]
+                            )
+                            if not ret:
+                                raise OSError(
+                                    f"Bild für Ansicht {view} konnte nicht kodiert werden."
+                                )
+                            height, width = frame.shape[:2]
+                            view_manifest = manifest["views"][view]
+                            views_out[view] = {
+                                "width": int(width),
+                                "height": int(height),
+                                "image_b64": base64.b64encode(
+                                    jpg_buf.tobytes()
+                                ).decode("ascii"),
+                                "visibility": view_manifest["visibility"],
+                                "bricks": [
+                                    {
+                                        "brick_id": brick["brick_id"],
+                                        "x1": int(brick["bbox_xyxy"][0]),
+                                        "y1": int(brick["bbox_xyxy"][1]),
+                                        "x2": int(brick["bbox_xyxy"][2]),
+                                        "y2": int(brick["bbox_xyxy"][3]),
+                                    }
+                                    for brick in view_manifest["bricks"]
+                                ],
+                            }
+                    except FileNotFoundError as exc:
+                        self._send_json(404, {"ok": False, "error": str(exc)})
+                        return
+                    except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+                        self._send_json(400, {"ok": False, "error": str(exc)})
+                        return
+                    except OSError as exc:
+                        self._send_json(
+                            500,
+                            {
+                                "ok": False,
+                                "error": f"Szene konnte nicht geladen werden: {exc}",
+                            },
+                        )
+                        return
+
+                    self._send_json(
+                        200,
+                        {
+                            "ok": True,
+                            "scene_id": scene_ids[0],
+                            "inventory": manifest["inventory"],
+                            "views": views_out,
                         },
                     )
                     return
@@ -467,6 +550,32 @@ class SharedCameraHub:
                     req = json.loads(raw_body.decode("utf-8"))
                 except Exception:
                     req = {}
+
+                if self.path == "/studio/update_assembly_pair":
+                    try:
+                        saved = update_assembly_pair(
+                            dataset_dir=parent.assembly_raw_dir,
+                            scene_id=str(req.get("scene_id", "")),
+                            inventory=req.get("inventory"),
+                            views=req.get("views"),
+                        )
+                    except FileNotFoundError as exc:
+                        self._send_json(404, {"ok": False, "error": str(exc)})
+                        return
+                    except ValueError as exc:
+                        self._send_json(400, {"ok": False, "error": str(exc)})
+                        return
+                    except OSError as exc:
+                        self._send_json(
+                            500,
+                            {
+                                "ok": False,
+                                "error": f"Korrektur konnte nicht gespeichert werden: {exc}",
+                            },
+                        )
+                        return
+                    self._send_json(200, {"ok": True, **saved})
+                    return
 
                 if self.path == "/studio/snap_pair":
                     frames: Dict[str, np.ndarray] = {}
