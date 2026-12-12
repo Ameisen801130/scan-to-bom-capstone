@@ -245,6 +245,472 @@ def run_drift_analysis() -> Dict[str, Any]:
     return report
 
 
+# =============================================================================
+# 3-EBENEN-MONITORING FÜR DEN 2-KAMERA-BETRIEB (TOP + SIDE)
+# =============================================================================
+
+MONITORING_FEATURES = ("brightness", "contrast", "sharpness", "saturation")
+CLASS_LABELS = ("LEGO 2x2", "LEGO 4x2", "LEGO 6x1")
+
+
+def compute_image_features(bgr_image: np.ndarray) -> Dict[str, float]:
+    """Extrahiert Helligkeit, Kontrast, Schärfe und Farbsättigung aus einem BGR-Bild."""
+    stats = compute_frame_stats(bgr_image)
+    hsv = cv2.cvtColor(bgr_image, cv2.COLOR_BGR2HSV)
+    sat_mean = float(np.mean(hsv[:, :, 1]))
+    return {
+        "brightness": round(float(stats["brightness"]), 2),
+        "contrast": round(float(stats["contrast"]), 2),
+        "sharpness": round(float(stats["sharpness"]), 2),
+        "saturation": round(sat_mean, 2),
+    }
+
+
+def apply_synthetic_drift(bgr_image: np.ndarray, mode: str = "brightness") -> np.ndarray:
+    """Erzeugt einen künstlichen Drift-Effekt für die Demo-Simulation.
+
+    Unterstützte Modi:
+      - "brightness": Helligkeit × 1,6 (überbelichtet / Deckel offen)
+      - "blur": starke Unschärfe (verstellter Fokus)
+      - "jpeg20": starke JPEG-Kompression (Qualität 20)
+    """
+    if mode == "brightness":
+        return np.clip(bgr_image.astype(np.float32) * 1.6, 0, 255).astype(np.uint8)
+    if mode == "blur":
+        return cv2.GaussianBlur(bgr_image, (21, 21), 5.0)
+    if mode == "jpeg20":
+        ok, buf = cv2.imencode(".jpg", bgr_image, [int(cv2.IMWRITE_JPEG_QUALITY), 20])
+        if ok:
+            decoded = cv2.imdecode(buf, cv2.IMREAD_COLOR)
+            if decoded is not None:
+                return decoded
+    return bgr_image.copy()
+
+
+def compute_psi_numeric(
+    ref_vals: List[float],
+    cur_vals: List[float],
+    bins: int = 4,
+) -> float:
+    """Berechnet den Population Stability Index (PSI) mit Laplace-Glättung für kleine Stichproben."""
+    ref = np.asarray(ref_vals, dtype=np.float64)
+    cur = np.asarray(cur_vals, dtype=np.float64)
+    if len(ref) < 2 or len(cur) < 2:
+        return 0.0
+
+    quantiles = np.linspace(0.0, 1.0, bins + 1)
+    edges = np.quantile(ref, quantiles)
+    edges = np.unique(edges)
+    if len(edges) < 2:
+        lo = float(min(np.min(ref), np.min(cur))) - 1e-3
+        hi = float(max(np.max(ref), np.max(cur))) + 1e-3
+        edges = np.linspace(lo, hi, max(2, bins + 1))
+    edges[0] = -np.inf
+    edges[-1] = np.inf
+
+    ref_hist, _ = np.histogram(ref, bins=edges)
+    cur_hist, _ = np.histogram(cur, bins=edges)
+
+    k = float(len(ref_hist))
+    alpha = 0.5
+    ref_pct = (ref_hist + alpha) / (float(np.sum(ref_hist)) + alpha * k)
+    cur_pct = (cur_hist + alpha) / (float(np.sum(cur_hist)) + alpha * k)
+    psi = float(np.sum((cur_pct - ref_pct) * np.log(cur_pct / ref_pct)))
+    return round(max(0.0, psi), 4)
+
+
+def compute_psi_categorical(
+    ref_counts: Dict[str, int],
+    cur_counts: Dict[str, int],
+    categories: tuple = CLASS_LABELS,
+) -> float:
+    """Berechnet den PSI für kategoriale Anteile mit Laplace-Glättung."""
+    ref_total = sum(max(0, int(ref_counts.get(c, 0))) for c in categories)
+    cur_total = sum(max(0, int(cur_counts.get(c, 0))) for c in categories)
+    if ref_total == 0 or cur_total == 0:
+        return 0.0
+
+    alpha = 0.5
+    k = float(len(categories))
+    psi = 0.0
+    for c in categories:
+        rp = (int(ref_counts.get(c, 0)) + alpha) / (float(ref_total) + alpha * k)
+        cp = (int(cur_counts.get(c, 0)) + alpha) / (float(cur_total) + alpha * k)
+        psi += (cp - rp) * float(np.log(cp / rp))
+    return round(max(0.0, psi), 4)
+
+
+def classify_psi(psi_val: float) -> str:
+    """Ampel-Klassifikation nach PSI (< 0,10 grün, 0,10–0,25 gelb, > 0,25 rot)."""
+    if psi_val < 0.10:
+        return "gruen"
+    if psi_val <= 0.25:
+        return "gelb"
+    return "rot"
+
+
+def build_monitoring_reference(
+    root: Path,
+    model_stage: str = "pilot",
+    conf: float = 0.25,
+) -> Dict[str, Any]:
+    """Erstellt die Referenz-Verteilungen für Top & Side (Train-Bilder + VAL-Vorhersagen)."""
+    import torch
+    from ultralytics import YOLO
+    from src.models.torchvision_nms_patch import apply_torchvision_nms_patch
+
+    apply_torchvision_nms_patch()
+    stage_dir = "pilot" if model_stage == "pilot" else "candidate"
+    id_to_name = {0: "LEGO 2x2", 1: "LEGO 4x2", 2: "LEGO 6x1"}
+
+    reference: Dict[str, Any] = {
+        "model_stage": stage_dir,
+        "conf": conf,
+        "cameras": {},
+    }
+
+    for view in ("top", "side"):
+        train_dir = root / "data" / "processed_final" / view / "images" / "train"
+        val_dir = root / "data" / "processed_final" / view / "images" / "val"
+        weights_path = root / "models" / stage_dir / f"{view}_best.pt"
+
+        # 1. Eingangsdaten-Referenz aus den Original-Trainingsbildern
+        train_imgs = sorted(train_dir.glob("*_original.jpg")) or sorted(train_dir.glob("*.jpg"))
+        feat_dist: Dict[str, List[float]] = {k: [] for k in MONITORING_FEATURES}
+        for img_p in train_imgs:
+            bgr = cv2.imread(str(img_p))
+            if bgr is None:
+                continue
+            f = compute_image_features(bgr)
+            for k in MONITORING_FEATURES:
+                feat_dist[k].append(f[k])
+
+        # 2. Vorhersage-Referenz aus den VAL-Bildern (niemals TEST!)
+        val_confs: List[float] = []
+        val_counts: List[int] = []
+        val_class_totals: Dict[str, int] = {c: 0 for c in CLASS_LABELS}
+
+        if weights_path.is_file() and val_dir.is_dir():
+            model = YOLO(str(weights_path))
+            for img_p in sorted(val_dir.glob("*.jpg")):
+                res = model.predict(
+                    source=str(img_p),
+                    imgsz=640,
+                    conf=conf,
+                    iou=0.45,
+                    device=0 if torch.cuda.is_available() else "cpu",
+                    verbose=False,
+                )[0]
+                confs_img: List[float] = []
+                n_det = 0
+                if res.boxes is not None and len(res.boxes) > 0:
+                    for cf, cl in zip(
+                        res.boxes.conf.cpu().tolist(),
+                        res.boxes.cls.cpu().tolist(),
+                    ):
+                        cid = int(round(float(cl)))
+                        cname = id_to_name.get(cid)
+                        if cname is None:
+                            continue
+                        confs_img.append(float(cf))
+                        val_class_totals[cname] += 1
+                        n_det += 1
+                val_counts.append(n_det)
+                val_confs.append(round(float(np.mean(confs_img)), 4) if confs_img else 0.0)
+
+        reference["cameras"][view] = {
+            "num_train_images": len(feat_dist["brightness"]),
+            "num_val_images": len(val_counts),
+            "image_features": feat_dist,
+            "val_predictions": {
+                "mean_confidence": val_confs,
+                "total_parts": val_counts,
+                "class_totals": val_class_totals,
+            },
+        }
+
+    # Normalbereich für "Differenz Side minus Top" (Anzahl Steine) aus VAL bestimmen
+    top_val_counts = reference["cameras"].get("top", {}).get("val_predictions", {}).get("total_parts", [])
+    side_val_counts = reference["cameras"].get("side", {}).get("val_predictions", {}).get("total_parts", [])
+    n_pair = min(len(top_val_counts), len(side_val_counts))
+    val_diffs = [int(side_val_counts[i]) - int(top_val_counts[i]) for i in range(n_pair)]
+    if val_diffs:
+        reference["val_diff_side_minus_top"] = {
+            "values": val_diffs,
+            "min": int(min(val_diffs)),
+            "max": int(max(val_diffs)),
+            "mean": round(float(np.mean(val_diffs)), 2),
+            "p10": round(float(np.quantile(val_diffs, 0.10)), 2),
+            "p90": round(float(np.quantile(val_diffs, 0.90)), 2),
+        }
+    else:
+        reference["val_diff_side_minus_top"] = {
+            "values": [],
+            "min": -1,
+            "max": 2,
+            "mean": 0.0,
+            "p10": -1.0,
+            "p90": 2.0,
+        }
+
+    out_path = root / "reports" / "monitoring_reference.json"
+    out_path.write_text(json.dumps(reference, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return reference
+
+
+def update_reference_from_recent_logs(
+    root: Path,
+    log_records: List[Dict[str, Any]],
+    window: int = 15,
+) -> Dict[str, Any]:
+    """Übernimmt die letzten Live-Scans (mit beiden Kameras) als neue Betriebs-Referenz."""
+    ref_path = root / "reports" / "monitoring_reference.json"
+    base_ref = (
+        json.loads(ref_path.read_text(encoding="utf-8"))
+        if ref_path.is_file()
+        else {"model_stage": "pilot", "cameras": {}}
+    )
+    valid = [
+        r
+        for r in log_records
+        if str(r.get("source", "")) == "streamlit:dual_live"
+        and not r.get("camera_missing")
+        and isinstance(r.get("cameras"), dict)
+        and "top" in r["cameras"]
+        and "side" in r["cameras"]
+    ][-window:]
+
+    if len(valid) < 2:
+        raise ValueError("Mindestens 2 aktuelle 2-Kamera-Live-Scans nötig.")
+
+    for view in ("top", "side"):
+        feats: Dict[str, List[float]] = {k: [] for k in MONITORING_FEATURES}
+        confs: List[float] = []
+        counts: List[int] = []
+        class_totals: Dict[str, int] = {c: 0 for c in CLASS_LABELS}
+        for rec in valid:
+            cd = rec["cameras"][view]
+            st_d = cd.get("image_stats") or {}
+            for k in MONITORING_FEATURES:
+                if k in st_d and st_d[k] is not None:
+                    feats[k].append(float(st_d[k]))
+            confs.append(float(cd.get("mean_confidence", 0.0)))
+            counts.append(int(cd.get("total_parts", 0)))
+            cbc = cd.get("counts_by_class") or {}
+            for c in CLASS_LABELS:
+                class_totals[c] += int(cbc.get(c, 0))
+
+        base_ref.setdefault("cameras", {})[view] = {
+            "num_train_images": len(feats["brightness"]),
+            "num_val_images": len(confs),
+            "image_features": feats,
+            "val_predictions": {
+                "mean_confidence": confs,
+                "total_parts": counts,
+                "class_totals": class_totals,
+            },
+        }
+
+    base_ref["reference_source"] = f"live_calibration_last_{len(valid)}_scans"
+    ref_path.write_text(json.dumps(base_ref, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return base_ref
+
+
+def evaluate_three_level_monitoring(
+    reference: Dict[str, Any],
+    log_records: List[Dict[str, Any]],
+    include_demo: bool = False,
+    window: int = 30,
+) -> Dict[str, Any]:
+    """Wertet alle 3 Monitoring-Ebenen getrennt für Top & Side über die letzten `window` Scans aus."""
+    filtered: List[Dict[str, Any]] = []
+    missing_camera_count = 0
+
+    for rec in log_records:
+        src = str(rec.get("source", ""))
+        if not include_demo and src == "drift_demo":
+            continue
+        if rec.get("camera_missing"):
+            missing_camera_count += 1
+            continue
+        # Nur relevante Live- / Demo-Scans einbeziehen
+        if src in ("streamlit:dual_live", "drift_demo") or "cameras" in rec:
+            filtered.append(rec)
+
+    recent = filtered[-window:] if window > 0 else filtered
+
+    cameras_report: Dict[str, Any] = {}
+    for view in ("top", "side"):
+        ref_cam = reference.get("cameras", {}).get(view, {})
+        ref_feats = ref_cam.get("image_features", {k: [] for k in MONITORING_FEATURES})
+        ref_preds = ref_cam.get("val_predictions", {})
+
+        cur_feats: Dict[str, List[float]] = {k: [] for k in MONITORING_FEATURES}
+        cur_confs: List[float] = []
+        cur_counts: List[int] = []
+        cur_class_totals: Dict[str, int] = {c: 0 for c in CLASS_LABELS}
+        infer_times: List[float] = []
+
+        for rec in recent:
+            cam_data = (rec.get("cameras") or {}).get(view)
+            if cam_data is None and view == "top":
+                # Rückwärtskompatibel für ältere dual_live Einträge ohne `cameras`-Feld
+                cam_data = {
+                    "image_stats": rec.get("image_stats") or {},
+                    "mean_confidence": rec.get("mean_confidence", 0.0),
+                    "total_parts": rec.get("total_parts", 0),
+                    "counts_by_class": rec.get("counts_by_class") or {},
+                    "inference_time_ms": rec.get("inference_time_ms", 0.0),
+                }
+            if cam_data is None:
+                continue
+
+            stats = cam_data.get("image_stats") or {}
+            for k in MONITORING_FEATURES:
+                if k in stats and stats[k] is not None:
+                    cur_feats[k].append(float(stats[k]))
+
+            if "mean_confidence" in cam_data and cam_data["mean_confidence"] is not None:
+                cur_confs.append(float(cam_data["mean_confidence"]))
+            if "total_parts" in cam_data and cam_data["total_parts"] is not None:
+                cur_counts.append(int(cam_data["total_parts"]))
+            cbc = cam_data.get("counts_by_class") or {}
+            for cname in CLASS_LABELS:
+                cur_class_totals[cname] += int(cbc.get(cname, 0))
+            if "inference_time_ms" in cam_data and cam_data["inference_time_ms"] is not None:
+                infer_times.append(float(cam_data["inference_time_ms"]))
+
+        # Ebene 1: Data Drift (KS-Test je Merkmal; ALARM ab >= 2 Merkmalen p < 0.05)
+        ks_res = compute_ks_drift_tests(ref_feats, cur_feats, p_value_threshold=0.05)
+        drifted_feats = [
+            fname
+            for fname, finfo in ks_res["features"].items()
+            if finfo.get("drift_detected")
+        ]
+        min_p = min(
+            (finfo["p_value"] for finfo in ks_res["features"].values()),
+            default=1.0,
+        )
+        if len(cur_feats["brightness"]) < 2:
+            data_status = "gruen"
+        elif len(drifted_feats) >= 2:
+            data_status = "rot"
+        elif len(drifted_feats) == 1:
+            data_status = "gelb"
+        else:
+            data_status = "gruen"
+
+        # Ebene 2: Prediction Drift (PSI)
+        psi_conf = compute_psi_numeric(ref_preds.get("mean_confidence", []), cur_confs)
+        psi_count = compute_psi_numeric(ref_preds.get("total_parts", []), cur_counts)
+        psi_class = compute_psi_categorical(
+            ref_preds.get("class_totals", {}), cur_class_totals
+        )
+        max_psi = max(psi_conf, psi_count, psi_class)
+        pred_status = classify_psi(max_psi) if len(cur_confs) >= 2 else "gruen"
+
+        cameras_report[view] = {
+            "sample_count": len(cur_confs),
+            "data_drift": {
+                "status": data_status,
+                "drifted_feature_count": len(drifted_feats),
+                "drifted_features": drifted_feats,
+                "min_p_value": round(float(min_p), 6),
+                "features": ks_res["features"],
+                "cur_brightness": cur_feats["brightness"],
+                "ref_brightness": ref_feats.get("brightness", []),
+            },
+            "prediction_drift": {
+                "status": pred_status,
+                "max_psi": round(float(max_psi), 4),
+                "psi_confidence": psi_conf,
+                "psi_count": psi_count,
+                "psi_class": psi_class,
+                "cur_confidences": cur_confs,
+                "ref_confidences": ref_preds.get("mean_confidence", []),
+                "cur_class_totals": cur_class_totals,
+            },
+            "ops": {
+                "mean_inference_ms": round(float(np.mean(infer_times)), 1) if infer_times else 0.0,
+                "max_inference_ms": round(float(np.max(infer_times)), 1) if infer_times else 0.0,
+            },
+        }
+
+    # Ebene 3: Qualität ohne Musterlösung (Proxy: Anteil Gelb & Uneinigkeit)
+    ampel_scans = [r for r in recent if r.get("ampel") in ("gruen", "gelb")]
+    n_ampel = len(ampel_scans)
+    yellow_count = sum(1 for r in ampel_scans if r.get("ampel") == "gelb")
+    disagree_count = sum(1 for r in ampel_scans if r.get("disagreement"))
+    yellow_rate = (yellow_count / float(n_ampel)) if n_ampel > 0 else 0.0
+    disagree_rate = (disagree_count / float(n_ampel)) if n_ampel > 0 else 0.0
+
+    if n_ampel == 0:
+        proxy_status = "gruen"
+    elif yellow_rate > 0.30:
+        proxy_status = "rot"
+    elif yellow_rate > 0.15:
+        proxy_status = "gelb"
+    else:
+        proxy_status = "gruen"
+
+    # Verlauf für Charts (mittlere Konfidenz & gleitender Gelb-Anteil)
+    history = []
+    running_yellow = 0
+    running_ampel = 0
+    for idx, rec in enumerate(recent, start=1):
+        if rec.get("ampel") in ("gruen", "gelb"):
+            running_ampel += 1
+            if rec.get("ampel") == "gelb":
+                running_yellow += 1
+        diff_val = rec.get("diff_side_minus_top")
+        if diff_val is None:
+            cams = rec.get("cameras") or {}
+            if "top" in cams and "side" in cams:
+                diff_val = int(cams["side"].get("total_parts", 0)) - int(
+                    cams["top"].get("total_parts", 0)
+                )
+        history.append(
+            {
+                "scan_idx": idx,
+                "timestamp": str(rec.get("timestamp_utc", ""))[:19].replace("T", " "),
+                "mean_confidence": float(rec.get("mean_confidence", 0.0)),
+                "yellow_rate_pct": round(
+                    (running_yellow / float(running_ampel)) * 100.0, 1
+                )
+                if running_ampel > 0
+                else 0.0,
+                "ampel": rec.get("ampel", "-"),
+                "diff_side_minus_top": diff_val,
+                "source": rec.get("source", ""),
+                "model_stage": rec.get("model_stage", "-"),
+                "inference_time_ms": float(rec.get("inference_time_ms", 0.0)),
+            }
+        )
+
+    return {
+        "window_size": len(recent),
+        "include_demo": include_demo,
+        "cameras": cameras_report,
+        "proxy_quality": {
+            "status": proxy_status,
+            "evaluated_scans": n_ampel,
+            "yellow_count": yellow_count,
+            "yellow_rate": round(yellow_rate, 4),
+            "disagreement_count": disagree_count,
+            "disagreement_rate": round(disagree_rate, 4),
+        },
+        "ops": {
+            "missing_camera_scans": missing_camera_count,
+            "mean_total_inference_ms": round(
+                float(np.mean([float(r.get("inference_time_ms", 0.0)) for r in recent])), 1
+            )
+            if recent
+            else 0.0,
+        },
+        "history": history,
+    }
+
+
 if __name__ == "__main__":
     res = run_drift_analysis()
     print(json.dumps(res["input_drift_ks_test"], indent=2, ensure_ascii=False))
