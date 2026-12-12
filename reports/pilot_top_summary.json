@@ -1,0 +1,17 @@
+{
+  "view": "top",
+  "started_weight": "/home/phwt/Desktop/STB/models/yolov8n.pt",
+  "target_weight": "/home/phwt/Desktop/STB/models/pilot/top_best.pt",
+  "epochs_requested": 100,
+  "epochs_completed": 69,
+  "patience": 20,
+  "best_epoch": 49,
+  "training_duration_seconds": 2510.0,
+  "seconds_per_epoch": 36.38,
+  "val_precision": 0.9335574185645014,
+  "val_recall": 0.8205889003223419,
+  "val_map50": 0.9464227207977207,
+  "val_map50_95": 0.6988326214838619,
+  "test_split_used": false,
+  "mlflow_run_id": null
+}

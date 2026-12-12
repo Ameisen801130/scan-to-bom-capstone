@@ -1,0 +1,111 @@
+{
+  "split": "test",
+  "test_scene_count": 16,
+  "eval_conf": 0.25,
+  "review_conf": 0.7,
+  "note": "Einmalige finale Auswertung auf dem zurückgehaltenen TEST-Split (danach nicht mehr anfassen).",
+  "pilot": {
+    "detection_metrics": {
+      "top": {
+        "precision": 0.8737,
+        "recall": 0.9167,
+        "map50": 0.9587,
+        "map50_95": 0.7253
+      },
+      "side": {
+        "precision": 0.8977,
+        "recall": 0.8913,
+        "map50": 0.9405,
+        "map50_95": 0.7394
+      }
+    },
+    "bom_metrics": {
+      "scene_count": 16,
+      "top_only": {
+        "exact_bom_rate": 0.375,
+        "exact_count": 6,
+        "count_mae_per_scene": 0.875,
+        "mean_inference_ms": 82.3
+      },
+      "side_only": {
+        "exact_bom_rate": 0.6875,
+        "exact_count": 11,
+        "count_mae_per_scene": 0.4375,
+        "mean_inference_ms": 62.8
+      },
+      "fusion_with_ampel": {
+        "exact_bom_rate": 0.6875,
+        "exact_count": 11,
+        "count_mae_per_scene": 0.375,
+        "yellow_count": 13,
+        "yellow_rate": 0.8125,
+        "green_count": 3,
+        "green_rate": 0.1875,
+        "false_green_count": 1,
+        "false_green_rate": 0.0625,
+        "mean_total_inference_ms": 145.1
+      }
+    }
+  },
+  "candidate": {
+    "detection_metrics": {
+      "top": {
+        "precision": 0.8685,
+        "recall": 0.8542,
+        "map50": 0.9297,
+        "map50_95": 0.7424
+      },
+      "side": {
+        "precision": 0.9425,
+        "recall": 0.8485,
+        "map50": 0.9396,
+        "map50_95": 0.723
+      }
+    },
+    "bom_metrics": {
+      "scene_count": 16,
+      "top_only": {
+        "exact_bom_rate": 0.3125,
+        "exact_count": 5,
+        "count_mae_per_scene": 1.0625,
+        "mean_inference_ms": 67.9
+      },
+      "side_only": {
+        "exact_bom_rate": 0.625,
+        "exact_count": 10,
+        "count_mae_per_scene": 0.625,
+        "mean_inference_ms": 65.3
+      },
+      "fusion_with_ampel": {
+        "exact_bom_rate": 0.4375,
+        "exact_count": 7,
+        "count_mae_per_scene": 0.75,
+        "yellow_count": 14,
+        "yellow_rate": 0.875,
+        "green_count": 2,
+        "green_rate": 0.125,
+        "false_green_count": 0,
+        "false_green_rate": 0.0,
+        "mean_total_inference_ms": 133.2
+      }
+    }
+  },
+  "yolov8n_seg_top": {
+    "scene_count": 16,
+    "precision": 0.7955,
+    "recall": 0.7143,
+    "exact_bom_rate": 0.125,
+    "exact_count": 2,
+    "count_mae_per_scene": 1.4375,
+    "mean_inference_ms": 116.7
+  },
+  "baseline_geometry_rf_top": {
+    "scene_count": 16,
+    "precision": 0.75,
+    "recall": 0.3673,
+    "exact_bom_rate": 0.0,
+    "exact_count": 0,
+    "count_mae_per_scene": 2.3125,
+    "mean_inference_ms": 338.0
+  }
+}
