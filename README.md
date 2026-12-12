@@ -1,130 +1,130 @@
 # Scan-to-BOM (STB) – KI-gestützte Bauteil-Erkennung & Automatische Stücklistenerstellung
 
-**KI-Engineering Capstone-Projekt (100-Punkte-Prüfungsarchitektur)**  
-**Zielplattform:** NVIDIA Jetson Orin NX 8GB (`JetPack 5.1.3 / L4T R35.5.0`, `CUDA 11.4`)  
-**Optischer Sensor:** Logitech HD Pro Webcam C920 (`1920x1080`, V4L2 MJPG, manueller Nahfokus `focus_absolute=35` für 25 cm Arbeitsabstand)  
+**Angewandte KI & KI-Engineering (AKE) · Capstone-Projekt · WS 2026/27**  
+**Zielplattform:** NVIDIA Jetson Orin NX 8GB (`JetPack 5.1.3 / L4T R35.5.0`, `CUDA 11.4`, Python 3.8)  
+**Sensoren:** Dual-Kamera-Fotobox – Logitech C920 (Draufsicht / Top-Down) + Logitech C930e (Seitenansicht / Side) + Logitech Litra Glow Ringlicht
 
 ---
 
-## 1. Projektüberblick & Phasenkonzept
+## 1. Problemstellung
 
-`Scan-to-BOM (STB)` automatisiert die optische Erfassung loser Bauteile auf einer Arbeitsfläche und überführt die erkannten Objekte in Echtzeit (**47,8 ms Inferenzzeit** auf der Orin-GPU) in eine normgerechte **Baukasten-Stückliste (Bill of Materials / BOM)** inklusive druckfertigem **DIN-A4 PDF-Export**.
-
-### Phase 1 (Aktiver Produktiv-Umfang): Einzelsteinerkennung nach Geometrie
-- Lokalisierung, Klassifikation und Zählung von **drei räumlich getrennten LEGO-Bausteintypen** rein anhand ihrer **Bauteilgeometrie** (100 % farbinvariant):
-  - `0`: **`LEGO 2x2`** (4 Noppen, $16{,}0 \times 16{,}0\text{ mm}$, Seitenverhältnis $1:1$)
-  - `1`: **`LEGO 4x2`** (8 Noppen, $32{,}0 \times 16{,}0\text{ mm}$, Seitenverhältnis $2:1$)
-  - `2`: **`LEGO 6x1`** (6 Noppen, $48{,}0 \times 8{,}0\text{ mm}$, Seitenverhältnis $6:1$)
-- **Farbe als dokumentiertes Zusatzattribut:** Unabhängig von der Geometrie-Klasse bestimmt `src/data/color_extractor.py` im HSV/CIELAB-Farbraum die Oberflächenfarbe (`rot`, `gelb`, `blau`, `gruen`, `orange`, `grau`, `schwarz`, `weiss`) für die Varianten-Stückliste.
-
-### Phase 2 (Geplante Ausbaustufe): Gebaute Baugruppen
-- Durch die strikte Trennung von Detektor (`src/models/detector.py`), Farbanalyse (`src/data/color_extractor.py`) und Stücklisten-Aggregator (`src/bom/generator.py`) ist die Architektur bereits für die Erkennung zusammengesteckter Baugruppen in Phase 2 vorbereitet.
+In der Kleinserienfertigung, im Prototypenbau und in der Qualitätssicherung ist das manuelle Erfassen und Zählen loser oder zusammengesteckter Bauteile zeitaufwendig und fehleranfällig. `Scan-to-BOM (STB)` automatisiert diesen Prozess durch eine KI-gestützte optische Erkennung direkt auf einer lokalen Edge-Plattform (NVIDIA Jetson Orin NX) ohne Cloud-Abhängigkeit. Zwei synchronisierte Kameras (Draufsicht und Seitenansicht) erfassen LEGO-Einzelsteine und mehrstufige Baugruppen der Klassen `LEGO 2x2`, `LEGO 4x2` und `LEGO 6x1` rein anhand ihrer Geometrie sowie der Farbe als Zusatzattribut. Eine nachgelagerte 2-Kamera-Fusion mit Plausibilitäts-Ampel erzeugt daraus in Echtzeit (~145 ms) eine normgerechte Stückliste (Bill of Materials / BOM) inklusive DIN-A4-PDF-Export, während ein 3-Ebenen-Monitoring (KS-Test, PSI, Proxy-Ampel) frühzeitig vor Data- und Prediction-Drift im laufenden Betrieb warnt.
 
 ---
 
-## 2. Abdeckung der 6 Prüfungs-Bausteine (100 Punkte)
+## 2. Schnellstart (lauffähig in 3 Befehlen)
 
-| Baustein | Gewicht | Implementierte Module & Artefakte | Zentrale Ergebnisse |
-| :--- | :---: | :--- | :--- |
-| **1. Data Engineering & DVC** | 20 Pkt. | `src/data/camera.py`, `src/data/auto_labeler.py`, `src/data/validate.py`, `src/data/split.py`, `dvc.yaml`, `dvc.lock` | **85 Full-HD-Szenen** (**370 Steine**, `0` Fehler, Imbalance-Ratio `1,728`), leakage-freier Split nach `scene_id` (`59 train` / `13 val` / `13 test`) + `10` Drift-Szenen |
-| **2. ML / DL & MLflow** | 20 Pkt. | `src/models/baseline.py`, `src/models/crop_cnn.py`, `src/models/detector.py`, `src/training/train.py`, `mlruns/` | **Baseline (OpenCV+RF):** `98,33 %` F1 (`227,1 ms`) vs. **Hauptmodell (`YOLOv8n`):** **`99,17 %` F1**, **`99,50 %` mAP@50**, **`100 %` Recall** (**`47,8 ms`**, **4,75× schneller**) |
-| **3. Deployment, MLOps & Tests** | 20 Pkt. | `src/api/main.py` (`/health`, `/predict`, `/predict/pdf`), `src/bom/generator.py`, `src/visualization/pdf_export.py`, `src/ui/app.py`, `docker/Dockerfile`, `tests/` | Vollständige REST-API, interaktives Streamlit-Dashboard, DIN-A4 PDF-Generator, **20 automatisierte Pytest-Tests** |
-| **4. Monitoring & Drift** | 15 Pkt. | `src/monitoring/logger.py`, `src/monitoring/drift.py`, `logs/predictions.jsonl`, `reports/drift_report.json` | KS-Test erkennt Licht-/Kontrast-Drift signifikant ($p = 0{,}0 < 0{,}05$); Baseline fällt unter Drift um **-19,38 %-Punkte F1**, `YOLOv8n` hält **98,67 % F1** (-0,50 %-Punkte) |
-| **5. Trustworthy AI** | 15 Pkt. | `src/explainability/gradcam.py`, `src/explainability/shap_analysis.py`, `src/explainability/fairness_eval.py`, `reports/model_card.md` | Grad-CAM Heatmaps auf `LegoGeometryCNN`, TreeSHAP (`aspect_ratio` wichtigstes Merkmal mit `|SHAP|=0.1628`), Farb-/Größen-Fairness, EU AI Act Analyse (Minimales Risiko) |
-| **6. Business Case & Defense** | 10 Pkt. | `reports/business_case.md`, `reports/exam_qna_guide.md` | Build vs. Buy (890 € Edge-Hardware vs. 8.000 € Smart-Camera), **Amortisation nach 2,9 Monaten**, **ROI +321 % im 1. Jahr** |
+Im Projektverzeichnis ausführen:
+
+```bash
+# 1. Abhängigkeiten in virtueller Umgebung installieren
+python3 -m venv .venv --system-site-packages && .venv/bin/pip install -r requirements.txt
+
+# 2. Produktive Streamlit-Web-UI starten (http://localhost:8501)
+.venv/bin/streamlit run src/ui/app.py --server.address 0.0.0.0 --server.port 8501
+
+# 3. FastAPI REST-Service starten (http://localhost:8000/docs)
+.venv/bin/uvicorn src.api.main:app --host 0.0.0.0 --port 8000
+```
+
+**Automatisierte Tests & Container:**
+```bash
+# Vollständige Test-Suite (47 Pytest-Tests)
+.venv/bin/pytest -v
+
+# Alternativ: Produktions-Container bauen & starten
+docker build -f docker/Dockerfile -t stb-api . && docker run --rm -p 8000:8000 stb-api
+```
+
+*(Optionale Umgebungsvariablen können aus `.env.example` nach `.env` kopiert werden; `.env` ist in `.gitignore` ausgeschlossen.)*
 
 ---
 
-## 3. Verzeichnisstruktur
+## 3. Datenquelle & Lizenz
+
+- **Datenquelle:** Vollständig selbst aufgenommene Bilddaten in unserer kalibrierten Dual-Kamera-Fotobox (25 cm Arbeitsabstand, manuell fixierter Fokus, definiertes Ringlicht). Es werden keine personenbezogenen Daten und keine externen Drittdatensätze verwendet.
+- **Umfang:**
+  - **Baugruppen-Datensatz (`data/raw_assemblies/`):** **110 gepaarte Szenen** (je 110 Top-Down- & 110 Side-Aufnahmen) mit Soll-Stückliste, Bounding-Boxen und Sichtbarkeits-Metadaten, versioniert via `data/raw_assemblies.dvc`.
+  - **Einzelstein- & Drift-Datensätze (`data/raw/`, `data/raw_side/`, `data/drift_scenarios/`):** Einzelstein-Aufnahmen für Phase-1-Vergleich sowie 10 reale Drift-Aufnahmen unter verändertem Licht und Kamerawinkel.
+- **Lizenz:** Eigene Aufnahmen der Projektgruppe, bereitgestellt unter **CC-BY-4.0** (Code unter **MIT-Lizenz**).
+- **Reproduzierbarkeit & Splits:** Fester `seed=42`, strikte Trennung nach `scene_id` (kein Data Leakage, Top & Side derselben Szene immer im selben Split). Endgültiger Baugruppen-Split (`reports/final_split_manifest.json`): **77 Train / 17 Val / 16 Test**. Der Test-Split wurde ausschließlich **einmalig** für die finale Endauswertung (`reports/final_test_results.json`) verwendet.
+
+---
+
+## 4. Zentrale Ergebnisse (Modellvergleich, Monitoring & Verantwortung)
+
+- **Modellvergleich (einmaliger TEST-Split, 16 ungesehene Baugruppen-Szenen, `reports/final_test_results.json`):**
+  - **Pilot 2-Kamera-Fusion (`YOLOv8n` Top + Side · finale Wahl):** Top `mAP@50 = 95,9 %`, Side `mAP@50 = 94,1 %`, **Exakte BOM-Rate `68,8 %`** (`11/16`), **Zählfehler `0,38` Steine/Szene**, Inferenz `145,1 ms`.
+  - **Kandidat 2-Kamera-Fusion (110 Szenen, in UI zum Vergleich umschaltbar):** Top `mAP@50 = 93,0 %`, Side `mAP@50 = 94,0 %`, Exakte BOM-Rate `43,8 %` (`7/16`), Zählfehler `0,75` Steine/Szene *(früher Early-Stopping-Stopp bei Side Epoche 18 + Helligkeits-Shift in neuen Side-Daten)*.
+  - **YOLOv8n-seg (nur Top):** Exakte BOM-Rate `12,5 %`, Zählfehler `1,44` Steine/Szene, `116,7 ms`.
+  - **Geometrie-Baseline (OpenCV + Random Forest, nur Top):** Exakte BOM-Rate `0,0 %`, Zählfehler `2,31` Steine/Szene, `338,0 ms`.
+- **3-Ebenen-Monitoring & Drift (`src/monitoring/drift.py`, Reiter `03 · Monitoring & Drift`):**
+  1. **Data Drift (KS-Test):** Helligkeit, Kontrast, Schärfe, Sättigung je Kamera (`p < 0,05` in ≥ 2 Merkmalen → Alarm).
+  2. **Prediction Drift (PSI):** Konfidenz, Stückzahl, Klassenanteile je Kamera (`< 0,10` grün, `0,10–0,25` gelb, `> 0,25` rot).
+  3. **Proxy-Qualität ohne Musterlösung:** Gelb-Anteil (`> 30 %` Warnung), Live-Ampel-Zeitreihe und `Side − Top`-Differenz mit VAL-Normalbereich.
+- **Verantwortung & Business Case (`reports/`):** Model Card inkl. EU AI Act Einstufung (`reports/model_card.md`), Grad-CAM / TreeSHAP / Fairness-Analysen (`src/explainability/`, `reports/figures/`), Business Case & ROI (`reports/business_case.md`).
+
+---
+
+## 5. Ordnerstruktur
 
 ```text
-/home/phwt/Desktop/STB/
-├── configs/
-│   └── config.yaml                  # Zentrale Projekt-, Kamera-, Trainings- & API-Parameter
+STB/
+├── .env.example                     # Vorlage für optionale Umgebungsvariablen (.env in .gitignore)
+├── .streamlit/config.toml           # Helles Apple-Monochrom-Theme für die Streamlit-UI
+├── assets/                          # Logos & App-Icons für UI und PDF-Export
+├── configs/config.yaml              # Zentrale Projekt-, Kamera-, Trainings- & API-Parameter
 ├── data/
-│   ├── raw/                         # 85 aufgenommene 1080p-Rohbilder + YOLO-Labels (.txt) + Metadaten (.json)
-│   ├── raw_assemblies/              # Isolierte Szenenpakete mit Drauf-/Seitenbild, Teile-IDs & Sichtbarkeit
-│   ├── processed/                   # Leakage-freier Split (yolo/ & crops/ für train, val, test)
-│   └── drift_scenarios/             # 10 reale Drift-Aufnahmen (veränderter Lichtwinkel & Perspektive)
-├── docker/
-│   └── Dockerfile                   # Jetson L4T Produktions-Container inkl. Healthcheck
-├── logs/
-│   └── predictions.jsonl            # Laufendes Monitoring-Protokoll aller API-/UI-Vorhersagen
+│   ├── raw_assemblies.dvc           # DVC-Referenz der 110 gepaarten Baugruppen-Szenen
+│   ├── raw/                         # Einzelstein-Rohbilder (Draufsicht)
+│   ├── raw_side/                    # Einzelstein-Rohbilder (Seitenansicht)
+│   └── drift_scenarios/             # 10 reale Drift-Aufnahmen (Fremdlicht / Winkel)
+├── docker/Dockerfile                # Jetson-L4T-Produktions-Container inkl. Healthcheck
+├── dvc.yaml & dvc.lock              # Reproduzierbare DVC-Datenpipeline
+├── launch_stb_ui.sh                 # Ein-Klick-Starter für die Streamlit-UI (Port 8501)
+├── mlruns/                          # MLflow-Experimentläufe (lokal ignoriert in Git)
 ├── models/
-│   ├── baseline/                    # geometric_rf_baseline.joblib & lego_geometry_cnn.pt
-│   └── production/                  # Produktives YOLOv8n-Modell (best.pt & best.onnx)
+│   ├── pilot.dvc                    # DVC-Referenz der Pilot-Modelle (top_best.pt, side_best.pt)
+│   ├── candidate.dvc                # DVC-Referenz der Kandidat-Modelle (top_best.pt, side_best.pt)
+│   └── production.dvc               # DVC-Referenz der aktiven Produktionsmodelle + Archiv
 ├── reports/
-│   ├── figures/                     # Alle Ergebnis-, Drift-, Grad-CAM-, SHAP- & Fairness-Grafiken
-│   ├── data_quality_report.json     # DVC Stage 1 Validierungsbericht
-│   ├── split_manifest.json          # DVC Stage 2 Split-Nachweis (Leakage-Prüfung)
-│   ├── model_comparison.json        # Vollständiger 3-Modell-Vergleich auf Val & Test
-│   ├── drift_report.json            # KS-Test Input-Drift & Performance-Drift-Analyse
-│   ├── shap_summary.json            # TreeSHAP Feature-Attributionswerte
-│   ├── fairness_robustness_report.json
-│   ├── model_card.md                # Vollständige Model Card inkl. EU AI Act Einstufung
-│   ├── business_case.md             # Make-or-Buy, TCO & ROI-Kalkulation
-│   └── exam_qna_guide.md            # Spickzettel & Musterantworten für das 15-Minuten-Fachgespräch
+│   ├── figures/                     # Lernkurven, Modellvergleich, Drift, Grad-CAM, SHAP, Fairness
+│   ├── final_split_manifest.json    # Erweiterter leakage-freier Split (110 Szenen, alt/neu)
+│   ├── final_val_comparison.json    # Pilot vs. Kandidat auf VAL (17 gesamt & 12 alt)
+│   ├── final_test_results.json      # Einmalige Endauswertung auf dem TEST-Split (16 Szenen)
+│   ├── monitoring_reference.json    # Referenz-Verteilungen für das 3-Ebenen-Monitoring
+│   ├── model_card.md                # Model Card inkl. EU AI Act Bewertung
+│   └── business_case.md             # Make-or-Buy, TCO & ROI-Analyse
+├── scripts/run_final_training.sh    # Sequenzielles Trainingsskript (Top & Side, Early Stopping)
 ├── src/
 │   ├── api/main.py                  # FastAPI REST-Service (/health, /predict, /predict/pdf)
-│   ├── bom/generator.py             # Stücklisten-Aggregation (Geometrie & Farb-Varianten)
-│   ├── data/                        # Kamera-Treiber, Auto-Labeler, Farbextraktor, DVC Validate & Split
+│   ├── bom/                         # Stücklisten-Generator & 2-Kamera-Fusion inkl. Ampel-Logik
+│   ├── data/                        # Kamera-Treiber, Shared-Hub, Capture, Auto-Labeler, DVC-Split
 │   ├── explainability/              # Grad-CAM, TreeSHAP & Subgruppen-Fairness
-│   ├── models/                      # Baseline (RF), Crop-CNN, YOLOv8Detector & GPU-NMS-Patch
-│   ├── monitoring/                  # JSONL-Prediction-Logger & KS-Drift-Detektor
-│   ├── training/                    # Metrik-Engine & MLflow-Trainingspipeline
-│   ├── ui/                          # Einzelstein-/Baugruppen-Capture-Studios & Produktiv-App (app.py)
-│   └── visualization/pdf_export.py  # DIN-A4 PDF-Stücklisten-Generator (fpdf2)
-├── tests/                           # 20 automatisierte Unit- & Integrationstests (pytest)
-├── dvc.yaml                         # Reproduzierbare Daten-Pipeline
-└── requirements.txt                 # Gepinnte Abhängigkeiten für Jetson Orin (Python 3.8 / JetPack 5.1.3)
+│   ├── models/                      # YOLOv8Detector, Geometrie-Baseline (RF), Crop-CNN, NMS-Patch
+│   ├── monitoring/                  # JSONL-Prediction-Logger & 3-Ebenen-Drift-Engine (KS + PSI)
+│   ├── training/                    # Trainings-, Evaluations- & Lernkurven-Skripte
+│   ├── ui/                          # Produktiv-App (app.py) & beide Capture Studios
+│   └── visualization/               # Explosionszeichnung & DIN-A4 PDF-Stückliste (fpdf2)
+├── tests/                           # 47 automatisierte Unit- & Integrationstests (pytest)
+└── requirements.txt                 # Exakt fixierte Python-Abhängigkeiten (pip freeze)
 ```
 
 ---
 
-## 4. Schnellstart & Kommandos für die Live-Präsentation
+## 6. Weitere Kommandos (Capture Studios, DVC & Reproduktion)
 
-Alle Befehle werden im Projektverzeichnis `/home/phwt/Desktop/STB` mit der vorkonfigurierten virtuellen Umgebung `.venv` ausgeführt:
-
-### 4.1 Automatisierte Test-Suite ausführen (`pytest`)
 ```bash
-/home/phwt/Desktop/STB/.venv/bin/pytest -v
+# Einzelstein-Capture-Studio (Port 8502)
+.venv/bin/streamlit run src/ui/capture_studio.py --server.address 0.0.0.0 --server.port 8502
+
+# Gepaartes Baugruppen-Capture-Studio Top + Side (Port 8504)
+.venv/bin/streamlit run src/ui/assembly_capture_studio.py --server.address 0.0.0.0 --server.port 8504
+
+# Eingefrorenen Stand (Git + DVC) wiederherstellen
+git checkout freeze-2026-12-12 && .venv/bin/dvc checkout
+
+# DVC-Pipeline & Trainingsläufe reproduzieren
+.venv/bin/dvc repro
+bash scripts/run_final_training.sh
 ```
-
-### 4.2 Produktives Streamlit-Dashboard starten (Live-Scanner + BOM + PDF + XAI)
-```bash
-/home/phwt/Desktop/STB/.venv/bin/streamlit run src/ui/app.py --server.port 8501
-```
-
-### 4.3 FastAPI REST-Service starten (`/health`, `/predict`, `/predict/pdf`)
-```bash
-/home/phwt/Desktop/STB/.venv/bin/uvicorn src.api.main:app --host 0.0.0.0 --port 8000
-```
-Interaktive Swagger-Dokumentation im Browser: `http://localhost:8000/docs`
-
-### 4.4 Kameraaufnahmen und Seitenansichts-Trainingsdaten
-```bash
-/home/phwt/Desktop/STB/.venv/bin/streamlit run src/ui/capture_studio.py --server.address 0.0.0.0 --server.port 8502
-```
-Im Studio unter **Aufnahme** zwischen der C920-Draufsicht und der C930e-Seitenansicht wählen. Seitenansichts-Bilder und Labels werden getrennt von den bisherigen Draufsicht-Daten unter `data/raw_side/` gespeichert; Drift-Aufnahmen landen unter `data/drift_side/`. Die vorgeschlagenen Boxen vor dem Speichern kontrollieren und korrigieren.
-
-### 4.5 Gepaarte Baugruppen-Aufnahmen (separater Pilot)
-```bash
-/home/phwt/Desktop/STB/.venv/bin/streamlit run src/ui/assembly_capture_studio.py --server.address 0.0.0.0 --server.port 8504
-```
-Das separate Studio nimmt Drauf- und Seitenansicht gleichzeitig auf. Baugruppen dürfen frei aus 1–12 LEGO-Steinen bestehen; jeder Steintyp ist optional, gleiche Steintypen dürfen mehrfach vorkommen. Die Steine sollen fest zusammengesteckt sein und möglichst mindestens zwei Höhenebenen bilden; eine Grundplatte wird nicht verwendet. Im Editor können zusätzliche Steine je Typ hinzugefügt oder einzelne Steine aus der Stückliste entfernt werden, und ihre Farben können eingestellt werden. Das Studio schlägt Boxen pro Ansicht mit der Einzelstein-Heuristik vor und ordnet Vorschläge gleicher Typen zunächst nach Farbe, dann räumlich zu. Diese Vorschläge müssen geprüft und bei Bedarf korrigiert oder ergänzt werden, da zusammengebaute/verdeckt liegende Steine falsch erkannt, falsch zugeordnet oder zusammengefasst werden können. Verdeckte Steine bleiben in der Stückliste, erhalten in der betreffenden Ansicht aber keine Box. Bereits gespeicherte Szenen lassen sich über „Gespeicherte Szene korrigieren“ nachträglich bearbeiten; dabei bleiben die Originalbilder unverändert, während Box-, Sichtbarkeits- und Segmentation-Labels neu erzeugt werden. Die Bilder, YOLO-Labels und gemeinsamen Szenenmetadaten landen ausschließlich unter `data/raw_assemblies/` und verändern weder den Einzelstein-Datensatz noch das Produktionsmodell.
-
-### 4.6 DVC-Datenpipeline & MLflow-Experimente reproduzieren
-```bash
-# Datenvalidierung & leakage-freien Split prüfen
-/home/phwt/Desktop/STB/.venv/bin/dvc repro
-
-# Alle 3 Modelle trainieren & in MLflow loggen
-/home/phwt/Desktop/STB/.venv/bin/python -m src.training.train
-
-# Drift-, Grad-CAM-, SHAP- und Fairness-Berichte aktualisieren
-/home/phwt/Desktop/STB/.venv/bin/python -m src.monitoring.drift
-/home/phwt/Desktop/STB/.venv/bin/python -m src.explainability.gradcam
-/home/phwt/Desktop/STB/.venv/bin/python -m src.explainability.shap_analysis
-/home/phwt/Desktop/STB/.venv/bin/python -m src.explainability.fairness_eval
-```
-
