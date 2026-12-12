@@ -693,7 +693,11 @@ def load_production_models(weights_mtime: float = 0.0) -> Dict[str, Any]:
 
     base_joblib = root / "models" / "baseline" / "geometric_rf_baseline.joblib"
     if base_joblib.exists():
-        models["baseline_rf"] = GeometricBaselineDetector.load(base_joblib)
+        try:
+            models["baseline_rf"] = GeometricBaselineDetector.load(base_joblib)
+        except Exception:
+            # scikit-learn Pickle-Inkompatibilität auf neueren Python/sklearn-Versionen abfangen
+            pass
 
     return models
 
