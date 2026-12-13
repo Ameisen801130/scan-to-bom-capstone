@@ -1930,11 +1930,17 @@ def main() -> None:
                 unsafe_allow_html=True,
             )
         with a_cols[2]:
+            norm_y_txt = (
+                f"VAL-Normal: {pq['normal_yellow_rate']:.0%} · "
+                if pq.get("normal_yellow_rate") is not None
+                else ""
+            )
             st.markdown(
                 _status_badge_html(
                     "Qualität (Proxy-Ampel)",
                     pq["status"],
-                    f"Gelb: {pq['yellow_rate']:.0%} ({pq['yellow_count']}/{pq['evaluated_scans']}) · Uneinig: {pq['disagreement_rate']:.0%}",
+                    f"Gelb: {pq['yellow_rate']:.0%} ({pq['yellow_count']}/{pq['evaluated_scans']}) · "
+                    f"{norm_y_txt}Gelb ≥ {pq['yellow_threshold']:.0%}, Rot ≥ {pq['red_threshold']:.0%}",
                 ),
                 unsafe_allow_html=True,
             )
@@ -2140,8 +2146,11 @@ def main() -> None:
                     "Maßnahme": "Neue Bilder aufnehmen, labeln, Kandidat trainieren, auf VAL vergleichen, erst dann übernehmen.",
                 },
                 {
-                    "Alarm-Ebene": "Qualitäts-Warnung (> 30 % gelbe Ampeln)",
-                    "Bedeutung": "Kameras sind sich häufig uneinig oder Steine liegen unter der Prüfschwelle.",
+                    "Alarm-Ebene": (
+                        f"Qualitäts-Warnung (Gelb-Anteil ≥ {pq['yellow_threshold']:.0%} gelb / "
+                        f"≥ {pq['red_threshold']:.0%} rot; relativ zum VAL-Normalwert)"
+                    ),
+                    "Bedeutung": "Kameras zeigen deutlich häufiger gelbe Ampeln als im VAL-Normalbetrieb.",
                     "Maßnahme": "Stichprobe von Hand prüfen und Ursache (Verdeckung, Licht oder Modell) eingrenzen.",
                 },
             ],

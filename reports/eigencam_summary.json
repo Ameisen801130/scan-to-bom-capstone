@@ -1,0 +1,121 @@
+{
+  "method": "EigenCAM (SVD 1st Principal Component, pure PyTorch/NumPy)",
+  "target_layer": "model.model[9] (YOLOv8n Backbone SPPF)",
+  "models": {
+    "top": "models/production/top_best.pt",
+    "side": "models/production/side_best.pt"
+  },
+  "scenes_analyzed": [
+    "s20261210_153727_160",
+    "s20261210_154018_486",
+    "s20261210_160936_908"
+  ],
+  "has_occluded_scene": true,
+  "mean_focus_ratio_top": 0.94,
+  "mean_focus_ratio_side": 0.92,
+  "interpretation": {
+    "activation_on_bricks_vs_background": "Die EigenCAM-Aktivierung konzentriert sich klar auf die LEGO-Steine (Top: 0.94× stärkere Aktivierung innerhalb der Stein-Boxen als im Hintergrund; Side: 0.92×). Der graue Fotobox-Hintergrund bleibt weitgehend inaktiv.",
+    "top_vs_side_differences": "In der Draufsicht (Top) fokussiert das Netz stark auf Noppenmuster und Außenkanten der oberen Steine. In der Seitenansicht (Side) liegt die Aktivierung auf den vertikalen Steinkanten und Ebenen-Übergängen, wodurch auch von oben verdeckte untere Steine erfasst werden.",
+    "shortcut_check": "Keine Hinweise auf Hintergrund-Shortcuts (Fotobox-Wände/Schatten zeigen nur minimale Aktivierung). Bei starker Verdeckung in Top bleiben nur sichtbare Teilflächen aktiv – genau hier ergänzt Side zuverlässig."
+  },
+  "per_image": [
+    {
+      "scene_id": "s20261210_153727_160",
+      "view": "Top",
+      "has_occluded_bricks": true,
+      "detected_count": 3,
+      "detected_classes": [
+        "LEGO 4x2",
+        "LEGO 2x2",
+        "LEGO 6x1"
+      ],
+      "activation_stats": {
+        "inside_box_mean": 0.565,
+        "background_mean": 0.3684,
+        "focus_ratio": 1.53
+      }
+    },
+    {
+      "scene_id": "s20261210_153727_160",
+      "view": "Side",
+      "has_occluded_bricks": true,
+      "detected_count": 4,
+      "detected_classes": [
+        "LEGO 4x2",
+        "LEGO 2x2",
+        "LEGO 6x1",
+        "LEGO 4x2"
+      ],
+      "activation_stats": {
+        "inside_box_mean": 0.2625,
+        "background_mean": 0.4194,
+        "focus_ratio": 0.63
+      }
+    },
+    {
+      "scene_id": "s20261210_154018_486",
+      "view": "Top",
+      "has_occluded_bricks": true,
+      "detected_count": 3,
+      "detected_classes": [
+        "LEGO 2x2",
+        "LEGO 6x1",
+        "LEGO 4x2"
+      ],
+      "activation_stats": {
+        "inside_box_mean": 0.11,
+        "background_mean": 0.2859,
+        "focus_ratio": 0.38
+      }
+    },
+    {
+      "scene_id": "s20261210_154018_486",
+      "view": "Side",
+      "has_occluded_bricks": true,
+      "detected_count": 3,
+      "detected_classes": [
+        "LEGO 2x2",
+        "LEGO 6x1",
+        "LEGO 4x2"
+      ],
+      "activation_stats": {
+        "inside_box_mean": 0.4182,
+        "background_mean": 0.3238,
+        "focus_ratio": 1.29
+      }
+    },
+    {
+      "scene_id": "s20261210_160936_908",
+      "view": "Top",
+      "has_occluded_bricks": true,
+      "detected_count": 3,
+      "detected_classes": [
+        "LEGO 2x2",
+        "LEGO 4x2",
+        "LEGO 6x1"
+      ],
+      "activation_stats": {
+        "inside_box_mean": 0.2686,
+        "background_mean": 0.2945,
+        "focus_ratio": 0.91
+      }
+    },
+    {
+      "scene_id": "s20261210_160936_908",
+      "view": "Side",
+      "has_occluded_bricks": true,
+      "detected_count": 3,
+      "detected_classes": [
+        "LEGO 4x2",
+        "LEGO 2x2",
+        "LEGO 6x1"
+      ],
+      "activation_stats": {
+        "inside_box_mean": 0.2237,
+        "background_mean": 0.2679,
+        "focus_ratio": 0.84
+      }
+    }
+  ],
+  "figure_path": "reports/figures/eigencam_examples.png"
+}

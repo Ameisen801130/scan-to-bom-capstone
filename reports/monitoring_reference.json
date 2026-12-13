@@ -762,5 +762,8 @@
     "mean": 0.12,
     "p10": -1.4,
     "p90": 1.4
-  }
+  },
+  "normal_yellow_rate": 0.6471,
+  "val_yellow_scenes": 11,
+  "val_total_scenes": 17
 }

@@ -85,6 +85,7 @@ def test_psi_numeric_and_categorical_classification() -> None:
 
 def test_three_level_monitoring_alarms_and_demo_filtering() -> None:
     ref = {
+        "normal_yellow_rate": 0.40,
         "cameras": {
             "top": {
                 "image_features": {
@@ -177,13 +178,22 @@ def test_three_level_monitoring_alarms_and_demo_filtering() -> None:
     assert res_clean["cameras"]["top"]["data_drift"]["status"] == "gruen"
     assert res_clean["proxy_quality"]["status"] == "gruen"
 
-    # Mit Demo-Scans: Data Drift Alarm (>=2 Merkmale), Prediction Drift rot, Proxy Warnung (>30% gelb)
+    # Mit Demo-Scans: Data Drift Alarm (>=2 Merkmale), Prediction Drift rot, Proxy Warnung (>= 0.40 + 0.13 = 0.53)
     res_demo = evaluate_three_level_monitoring(ref, normal_logs + demo_drifted, include_demo=True)
     assert res_demo["window_size"] == 15
     assert res_demo["cameras"]["top"]["data_drift"]["status"] == "rot"
     assert res_demo["cameras"]["top"]["prediction_drift"]["status"] == "rot"
     assert res_demo["proxy_quality"]["status"] == "rot"
-    assert res_demo["proxy_quality"]["yellow_rate"] > 0.30
+    assert res_demo["proxy_quality"]["yellow_threshold"] == 0.48
+    assert res_demo["proxy_quality"]["red_threshold"] == 0.53
+    assert res_demo["proxy_quality"]["yellow_rate"] > 0.53
+
+    # Fallback-Prüfung ohne normal_yellow_rate: Gelb ab 0.90, Rot ab 0.95
+    ref_no_norm = {"cameras": ref["cameras"]}
+    res_fallback = evaluate_three_level_monitoring(ref_no_norm, normal_logs + demo_drifted, include_demo=True)
+    assert res_fallback["proxy_quality"]["yellow_threshold"] == 0.90
+    assert res_fallback["proxy_quality"]["red_threshold"] == 0.95
+    assert res_fallback["proxy_quality"]["status"] == "gruen"  # 10/15 = 66.7% < 90%
 
 
 def test_apply_synthetic_drift_modes() -> None:

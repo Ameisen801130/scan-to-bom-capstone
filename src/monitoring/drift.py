@@ -453,6 +453,71 @@ def build_monitoring_reference(
             "p90": 2.0,
         }
 
+    # Normalen Gelb-Anteil aus den VAL-Szenen bestimmen (Ebene-3-Referenz)
+    from src.bom.fusion_status import fuse_bom_with_status
+    from src.models.baseline import DetectionResult
+
+    manifest_path = root / "reports" / "final_split_manifest.json"
+    raw_asm = root / "data" / "raw_assemblies"
+    top_w = root / "models" / stage_dir / "top_best.pt"
+    side_w = root / "models" / stage_dir / "side_best.pt"
+    if manifest_path.is_file() and top_w.is_file() and side_w.is_file():
+        fman = json.loads(manifest_path.read_text(encoding="utf-8"))
+        val_sids = list(fman.get("splits", {}).get("val", []))
+        m_top = YOLO(str(top_w))
+        m_side = YOLO(str(side_w))
+        val_yellow = 0
+        val_eval_n = 0
+        for sid in val_sids:
+            sjson = raw_asm / sid / "scene.json"
+            if not sjson.is_file():
+                continue
+            sc = json.loads(sjson.read_text(encoding="utf-8"))
+            t_img = raw_asm / sid / sc["views"]["top_down"]["image"]
+            s_img = raw_asm / sid / sc["views"]["side"]["image"]
+            if not t_img.is_file() or not s_img.is_file():
+                continue
+
+            def _to_dets(model_obj, img_file):
+                r = model_obj.predict(
+                    source=str(img_file),
+                    imgsz=640,
+                    conf=conf,
+                    iou=0.45,
+                    device=0 if torch.cuda.is_available() else "cpu",
+                    verbose=False,
+                )[0]
+                out = []
+                if r.boxes is not None and len(r.boxes) > 0:
+                    for xyxy, cf, cl in zip(
+                        r.boxes.xyxy.cpu().numpy(),
+                        r.boxes.conf.cpu().numpy(),
+                        r.boxes.cls.cpu().numpy(),
+                    ):
+                        cid = int(round(float(cl)))
+                        cname = id_to_name.get(cid)
+                        if cname is None:
+                            continue
+                        out.append(
+                            DetectionResult(
+                                class_id=cid,
+                                class_name=cname,
+                                confidence=round(float(cf), 4),
+                                bbox_xyxy=tuple(int(round(float(v))) for v in xyxy),
+                                color_name="unbekannt",
+                            )
+                        )
+                return out
+
+            fus = fuse_bom_with_status(_to_dets(m_top, t_img), _to_dets(m_side, s_img), review_conf=0.70)
+            val_eval_n += 1
+            if fus["ampel"] == "gelb":
+                val_yellow += 1
+        if val_eval_n > 0:
+            reference["normal_yellow_rate"] = round(val_yellow / float(val_eval_n), 4)
+            reference["val_yellow_scenes"] = val_yellow
+            reference["val_total_scenes"] = val_eval_n
+
     out_path = root / "reports" / "monitoring_reference.json"
     out_path.write_text(json.dumps(reference, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return reference
@@ -636,7 +701,9 @@ def evaluate_three_level_monitoring(
             },
         }
 
-    # Ebene 3: Qualität ohne Musterlösung (Proxy: Anteil Gelb & Uneinigkeit)
+    # Ebene 3: Qualität ohne Musterlösung (Proxy: Anteil Gelb relativ zum VAL-Normalwert)
+    # Gelb ab Normalwert + 8 Prozentpunkte, Rot ab Normalwert + 13 Prozentpunkte (max. 100 %).
+    # Fallback ohne Referenzwert: Gelb ab 0.90, Rot ab 0.95.
     ampel_scans = [r for r in recent if r.get("ampel") in ("gruen", "gelb")]
     n_ampel = len(ampel_scans)
     yellow_count = sum(1 for r in ampel_scans if r.get("ampel") == "gelb")
@@ -644,11 +711,21 @@ def evaluate_three_level_monitoring(
     yellow_rate = (yellow_count / float(n_ampel)) if n_ampel > 0 else 0.0
     disagree_rate = (disagree_count / float(n_ampel)) if n_ampel > 0 else 0.0
 
+    raw_normal_yellow = reference.get("normal_yellow_rate")
+    if raw_normal_yellow is not None:
+        normal_yellow_rate: float = float(raw_normal_yellow)
+        yellow_threshold = round(min(1.0, normal_yellow_rate + 0.08), 4)
+        red_threshold = round(min(1.0, normal_yellow_rate + 0.13), 4)
+    else:
+        normal_yellow_rate = -1.0
+        yellow_threshold = 0.90
+        red_threshold = 0.95
+
     if n_ampel == 0:
         proxy_status = "gruen"
-    elif yellow_rate > 0.30:
+    elif yellow_rate >= red_threshold:
         proxy_status = "rot"
-    elif yellow_rate > 0.15:
+    elif yellow_rate >= yellow_threshold:
         proxy_status = "gelb"
     else:
         proxy_status = "gruen"
@@ -696,6 +773,9 @@ def evaluate_three_level_monitoring(
             "evaluated_scans": n_ampel,
             "yellow_count": yellow_count,
             "yellow_rate": round(yellow_rate, 4),
+            "normal_yellow_rate": None if normal_yellow_rate < 0 else round(normal_yellow_rate, 4),
+            "yellow_threshold": yellow_threshold,
+            "red_threshold": red_threshold,
             "disagreement_count": disagree_count,
             "disagreement_rate": round(disagree_rate, 4),
         },

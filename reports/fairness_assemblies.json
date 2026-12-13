@@ -1,0 +1,239 @@
+{
+  "seed": 42,
+  "split": "test",
+  "scene_count": 16,
+  "iou_threshold": 0.5,
+  "eval_conf": 0.25,
+  "models": {
+    "top": "models/production/top_best.pt",
+    "side": "models/production/side_best.pt"
+  },
+  "by_class": {
+    "top": {
+      "LEGO 2x2": {
+        "gt_bricks": 13,
+        "found": 13,
+        "recall": 1.0,
+        "count_error_total": 2,
+        "count_mae_per_scene": 0.125
+      },
+      "LEGO 4x2": {
+        "gt_bricks": 16,
+        "found": 13,
+        "recall": 0.8125,
+        "count_error_total": 3,
+        "count_mae_per_scene": 0.1875
+      },
+      "LEGO 6x1": {
+        "gt_bricks": 11,
+        "found": 11,
+        "recall": 1.0,
+        "count_error_total": 0,
+        "count_mae_per_scene": 0.0
+      }
+    },
+    "side": {
+      "LEGO 2x2": {
+        "gt_bricks": 19,
+        "found": 19,
+        "recall": 1.0,
+        "count_error_total": 1,
+        "count_mae_per_scene": 0.0625
+      },
+      "LEGO 4x2": {
+        "gt_bricks": 18,
+        "found": 16,
+        "recall": 0.8889,
+        "count_error_total": 3,
+        "count_mae_per_scene": 0.1875
+      },
+      "LEGO 6x1": {
+        "gt_bricks": 11,
+        "found": 9,
+        "recall": 0.8182,
+        "count_error_total": 2,
+        "count_mae_per_scene": 0.125
+      }
+    },
+    "fusion": {
+      "LEGO 2x2": {
+        "gt_bricks": 20,
+        "found": 20,
+        "recall": 1.0,
+        "count_error_total": 2,
+        "count_mae_per_scene": 0.125
+      },
+      "LEGO 4x2": {
+        "gt_bricks": 18,
+        "found": 17,
+        "recall": 0.9444,
+        "count_error_total": 3,
+        "count_mae_per_scene": 0.1875
+      },
+      "LEGO 6x1": {
+        "gt_bricks": 11,
+        "found": 11,
+        "recall": 1.0,
+        "count_error_total": 1,
+        "count_mae_per_scene": 0.0625
+      }
+    }
+  },
+  "by_color": {
+    "top": {
+      "blau": {
+        "gt_bricks": 6,
+        "found": 4,
+        "recall": 0.6667
+      },
+      "gelb": {
+        "gt_bricks": 7,
+        "found": 6,
+        "recall": 0.8571
+      },
+      "grau": {
+        "gt_bricks": 3,
+        "found": 3,
+        "recall": 1.0
+      },
+      "gruen": {
+        "gt_bricks": 7,
+        "found": 7,
+        "recall": 1.0
+      },
+      "orange": {
+        "gt_bricks": 6,
+        "found": 6,
+        "recall": 1.0
+      },
+      "rot": {
+        "gt_bricks": 9,
+        "found": 9,
+        "recall": 1.0
+      },
+      "schwarz": {
+        "gt_bricks": 2,
+        "found": 2,
+        "recall": 1.0
+      }
+    },
+    "side": {
+      "blau": {
+        "gt_bricks": 9,
+        "found": 8,
+        "recall": 0.8889
+      },
+      "gelb": {
+        "gt_bricks": 7,
+        "found": 7,
+        "recall": 1.0
+      },
+      "grau": {
+        "gt_bricks": 3,
+        "found": 2,
+        "recall": 0.6667
+      },
+      "gruen": {
+        "gt_bricks": 9,
+        "found": 9,
+        "recall": 1.0
+      },
+      "orange": {
+        "gt_bricks": 7,
+        "found": 6,
+        "recall": 0.8571
+      },
+      "rot": {
+        "gt_bricks": 10,
+        "found": 9,
+        "recall": 0.9
+      },
+      "schwarz": {
+        "gt_bricks": 3,
+        "found": 3,
+        "recall": 1.0
+      }
+    }
+  },
+  "by_visibility": {
+    "top": {
+      "sichtbar": {
+        "gt_bricks": 28,
+        "found": 28,
+        "recall": 1.0
+      },
+      "teilweise verdeckt": {
+        "gt_bricks": 12,
+        "found": 9,
+        "recall": 0.75
+      }
+    },
+    "side": {
+      "sichtbar": {
+        "gt_bricks": 39,
+        "found": 39,
+        "recall": 1.0
+      },
+      "teilweise verdeckt": {
+        "gt_bricks": 9,
+        "found": 5,
+        "recall": 0.5556
+      }
+    }
+  },
+  "max_recall_diff": {
+    "classes_top": 0.1875,
+    "classes_side": 0.1818,
+    "classes_fusion": 0.0556,
+    "colors_top": 0.3333,
+    "colors_side": 0.3333
+  },
+  "color_class_coupling": {
+    "matrix": {
+      "blau": {
+        "LEGO 2x2": 3,
+        "LEGO 4x2": 6
+      },
+      "gelb": {
+        "LEGO 4x2": 7
+      },
+      "grau": {
+        "LEGO 6x1": 3
+      },
+      "gruen": {
+        "LEGO 2x2": 8,
+        "LEGO 4x2": 1
+      },
+      "orange": {
+        "LEGO 2x2": 3,
+        "LEGO 6x1": 4
+      },
+      "rot": {
+        "LEGO 2x2": 2,
+        "LEGO 4x2": 4,
+        "LEGO 6x1": 4
+      },
+      "schwarz": {
+        "LEGO 2x2": 4
+      }
+    },
+    "strictly_coupled_colors": {
+      "gelb": {
+        "only_class": "LEGO 4x2",
+        "count": 7,
+        "note": "Farbe 'gelb' kommt im Test-Split ausschließlich bei LEGO 4x2 vor – Farbeffekt nicht vom Klasseneffekt trennbar."
+      },
+      "grau": {
+        "only_class": "LEGO 6x1",
+        "count": 3,
+        "note": "Farbe 'grau' kommt im Test-Split ausschließlich bei LEGO 6x1 vor – Farbeffekt nicht vom Klasseneffekt trennbar."
+      },
+      "schwarz": {
+        "only_class": "LEGO 2x2",
+        "count": 4,
+        "note": "Farbe 'schwarz' kommt im Test-Split ausschließlich bei LEGO 2x2 vor – Farbeffekt nicht vom Klasseneffekt trennbar."
+      }
+    },
+    "warning": "Bei Farben, die nur mit einer einzigen Steinklasse auftreten, lassen sich Farb- und Klasseneffekte statistisch nicht voneinander trennen."
+  }
+}
