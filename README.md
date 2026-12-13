@@ -28,7 +28,7 @@ bash scripts/download_artifacts.sh
 ```
 
 > **Hinweis zur Prüfung auf einem eigenen Rechner (ohne USB-Kameras):**  
-> Die beiden Fotobox-Kameras (Logitech C920 & C930e) sind physisch am **NVIDIA Jetson Orin NX** angeschlossen. Beim Start auf einem eigenen Laptop (Windows/macOS/Linux) ohne angeschlossene Kameras einfach im Reiter **„01 · Live-Scanner & Stückliste“** unter **Signalquelle** auf **„Drift-Datensatz“** (10 mitgelieferte Prüfbilder) oder **„Bilddatei importieren (JPEG / PNG)“** (beliebige Bilder, z. B. aus `data/raw_assemblies/`) wechseln – dann laufen Objekterkennung, Explosionszeichnung, Stückliste, PDF-Export sowie die Reiter **„02 · Modellvergleich“** und **„03 · Monitoring & Drift“** vollständig lokal ohne Kameras.  
+> Die beiden Fotobox-Kameras (Logitech C920 & C930e) sind physisch am **NVIDIA Jetson Orin NX** angeschlossen. Beim Start auf einem eigenen Laptop (Windows/macOS/Linux) ohne angeschlossene Kameras einfach im Reiter **„01 · Live-Scanner & Stückliste“** unter **Signalquelle** auf **„Bilddatei importieren (JPEG / PNG)“** wechseln und eines der **3 direkt im Repository mitgelieferten Beispielbilder aus `demo_images/`** (oder beliebige Bilder aus `data/raw_assemblies/`) hochladen – dann laufen Objekterkennung, Explosionszeichnung, Stückliste, PDF-Export sowie die Reiter **„02 · Modellvergleich“** und **„03 · Monitoring & Drift“** vollständig lokal ohne Kameras.  
 > **Live-Demo (Abschlusspräsentation):** Für die Live-Kamera-Vorführung schalten wir uns direkt auf den **Jetson Orin NX** in unserer Fotobox (`http://<Jetson-IP>:8501`).
 
 **FastAPI REST-Service, Tests & Container:**
@@ -86,6 +86,7 @@ STB/
 │   ├── raw/                         # Einzelstein-Rohbilder (Draufsicht)
 │   ├── raw_side/                    # Einzelstein-Rohbilder (Seitenansicht)
 │   └── drift_scenarios/             # 10 reale Drift-Aufnahmen (Fremdlicht / Winkel)
+├── demo_images/                     # 3 fertige Beispielbilder zum direkten Hochladen in der UI
 ├── docker/Dockerfile                # Jetson-L4T-Produktions-Container inkl. Healthcheck
 ├── dvc.yaml & dvc.lock              # Reproduzierbare DVC-Datenpipeline
 ├── launch_stb_ui.sh                 # Ein-Klick-Starter für die Streamlit-UI (Port 8501)

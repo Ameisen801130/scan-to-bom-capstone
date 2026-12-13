@@ -902,7 +902,7 @@ def main() -> None:
             "Erkennungsschwelle Pilot",
             min_value=0.15,
             max_value=0.90,
-            value=0.25,
+            value=0.70,
             step=0.05,
             key="pilot_det_conf_slider",
         )
@@ -1056,7 +1056,6 @@ def main() -> None:
             "Signalquelle:",
             options=[
                 "Live-Kamera",
-                "Drift-Datensatz",
                 "Bilddatei importieren (JPEG / PNG)",
             ],
             horizontal=True,
@@ -1270,22 +1269,10 @@ def main() -> None:
                 selected_bgr = st.session_state["last_scanned_bgr"]
                 source_label = st.session_state.get("last_scanned_source", "live_webcam_c920")
 
-        elif source_mode.startswith("Drift"):
-            test_imgs = sorted(
-                (root / "data" / "processed" / "yolo" / "images" / "test").glob("*.jpg")
-            )
-            drift_imgs = sorted((root / "data" / "drift_scenarios").glob("*.jpg"))
-            all_demo_imgs = test_imgs + drift_imgs
-            if all_demo_imgs:
-                chosen_path = st.selectbox(
-                    "Prüfszene auswählen:",
-                    options=all_demo_imgs,
-                    format_func=lambda p: f"[{p.parent.name.upper()}]  {p.name}",
-                )
-                selected_bgr = cv2.imread(str(chosen_path))
-                source_label = f"dataset:{chosen_path.name}"
-
         else:
+            st.caption(
+                "Tipp: 3 fertige Beispielbilder zum direkten Hochladen liegen im Projektordner `demo_images/`."
+            )
             up = st.file_uploader("Bilddatei auswählen:", type=["jpg", "jpeg", "png"])
             if up is not None:
                 raw_bytes = np.frombuffer(up.read(), dtype=np.uint8)
