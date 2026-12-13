@@ -69,7 +69,7 @@ docker build -f docker/Dockerfile -t stb-api . && docker run --rm -p 8000:8000 s
   1. **Data Drift (KS-Test):** Helligkeit, Kontrast, Schärfe, Sättigung je Kamera (`p < 0,05` in ≥ 2 Merkmalen → Alarm).
   2. **Prediction Drift (PSI):** Konfidenz, Stückzahl, Klassenanteile je Kamera (`< 0,10` grün, `0,10–0,25` gelb, `> 0,25` rot).
   3. **Proxy-Qualität ohne Musterlösung:** Gelb-Anteil (`> 30 %` Warnung), Live-Ampel-Zeitreihe und `Side − Top`-Differenz mit VAL-Normalbereich.
-- **Verantwortung & Business Case (`reports/`):** Model Card inkl. EU AI Act Einstufung (`reports/model_card.md`), Grad-CAM / TreeSHAP / Fairness-Analysen (`src/explainability/`, `reports/figures/`), Business Case & ROI (`reports/business_case.md`).
+- **Erklärbarkeit & Robustheit (`src/explainability/`, `reports/`):** EigenCAM & Grad-CAM (`reports/figures/eigencam_examples.png`, `reports/eigencam_summary.json`), TreeSHAP (`reports/figures/shap_feature_importance.png`) und Baugruppen-Robustheit nach Klasse, Farbe & Verdeckung (`reports/figures/fairness_assemblies.png`, `reports/fairness_assemblies.json`). Model Card, Business Case und Präsentation werden separat über MS Teams abgegeben.
 
 ---
 
@@ -96,13 +96,11 @@ STB/
 │   ├── candidate.dvc                # DVC-Referenz der Kandidat-Modelle (top_best.pt, side_best.pt)
 │   └── production.dvc               # DVC-Referenz der aktiven Produktionsmodelle + Archiv
 ├── reports/
-│   ├── figures/                     # Lernkurven, Modellvergleich, Drift, Grad-CAM, SHAP, Fairness
+│   ├── figures/                     # Lernkurven, Modellvergleich, Drift, EigenCAM/Grad-CAM, SHAP, Fairness
 │   ├── final_split_manifest.json    # Erweiterter leakage-freier Split (110 Szenen, alt/neu)
 │   ├── final_val_comparison.json    # Pilot vs. Kandidat auf VAL (17 gesamt & 12 alt)
 │   ├── final_test_results.json      # Einmalige Endauswertung auf dem TEST-Split (16 Szenen)
-│   ├── monitoring_reference.json    # Referenz-Verteilungen für das 3-Ebenen-Monitoring
-│   ├── model_card.md                # Model Card inkl. EU AI Act Bewertung
-│   └── business_case.md             # Make-or-Buy, TCO & ROI-Analyse
+│   └── monitoring_reference.json    # Referenz-Verteilungen für das 3-Ebenen-Monitoring
 ├── scripts/
 │   ├── download_artifacts.sh        # Lädt Modelle & Daten aus dem GitHub-Release herunter
 │   └── run_final_training.sh        # Sequenzielles Trainingsskript (Top & Side, Early Stopping)
