@@ -68,7 +68,7 @@ docker build -f docker/Dockerfile -t stb-api . && docker run --rm -p 8000:8000 s
 - **3-Ebenen-Monitoring & Drift (`src/monitoring/drift.py`, Reiter `03 · Monitoring & Drift`):**
   1. **Data Drift (KS-Test):** Helligkeit, Kontrast, Schärfe, Sättigung je Kamera (`p < 0,05` in ≥ 2 Merkmalen → Alarm).
   2. **Prediction Drift (PSI):** Konfidenz, Stückzahl, Klassenanteile je Kamera (`< 0,10` grün, `0,10–0,25` gelb, `> 0,25` rot).
-  3. **Proxy-Qualität ohne Musterlösung:** Gelb-Anteil (`> 30 %` Warnung), Live-Ampel-Zeitreihe und `Side − Top`-Differenz mit VAL-Normalbereich.
+  3. **Proxy-Qualität ohne Musterlösung:** Gelb-Anteil relativ zum VAL-Normalwert (`64,7 %` → gelb ≥ `72,7 %`, rot ≥ `77,7 %`), Live-Ampel-Zeitreihe und `Side − Top`-Differenz mit VAL-Normalbereich.
 - **Erklärbarkeit & Robustheit (`src/explainability/`, `reports/`):** EigenCAM & Grad-CAM (`reports/figures/eigencam_examples.png`, `reports/eigencam_summary.json`), TreeSHAP (`reports/figures/shap_feature_importance.png`) und Baugruppen-Robustheit nach Klasse, Farbe & Verdeckung (`reports/figures/fairness_assemblies.png`, `reports/fairness_assemblies.json`). Model Card, Business Case und Präsentation werden separat über MS Teams abgegeben.
 
 ---
@@ -108,7 +108,7 @@ STB/
 │   ├── api/main.py                  # FastAPI REST-Service (/health, /predict, /predict/pdf)
 │   ├── bom/                         # Stücklisten-Generator & 2-Kamera-Fusion inkl. Ampel-Logik
 │   ├── data/                        # Kamera-Treiber, Shared-Hub, Capture, Auto-Labeler, DVC-Split
-│   ├── explainability/              # Grad-CAM, TreeSHAP & Subgruppen-Fairness
+│   ├── explainability/              # EigenCAM, Grad-CAM, TreeSHAP & Baugruppen-Robustheit
 │   ├── models/                      # YOLOv8Detector, Geometrie-Baseline (RF), Crop-CNN, NMS-Patch
 │   ├── monitoring/                  # JSONL-Prediction-Logger & 3-Ebenen-Drift-Engine (KS + PSI)
 │   ├── training/                    # Trainings-, Evaluations- & Lernkurven-Skripte
